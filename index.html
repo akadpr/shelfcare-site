@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<script>document.documentElement.className = "js";</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShelfCare: eat it before it goes off</title>
+<meta name="description" content="Snap a photo of your fridge shelf. ShelfCare reads every item and reminds you the evening before it spoils. Made for Indian kitchens.">
+<meta name="theme-color" content="#0C1812">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:title" content="ShelfCare">
+<meta property="og:description" content="Photograph your fridge shelf. ShelfCare reminds you the evening before anything spoils.">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Urbanist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fridge-empty.webp" as="image">
+<link rel="stylesheet" href="scrollcraft.css">
+<noscript><style>[data-sc-in], [data-sc-stagger] > * { opacity: 1 !important; transform: none !important; } .frost, .hint { display: none; }</style></noscript>
+<style>
+@font-face { font-family: "Urbanist"; src: url("fonts/Urbanist.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --sc-canvas:     #0C1812;
+  --sc-surface:    #14251B;
+  --sc-ink:        #EEF3EC;
+  --sc-ink-soft:   #A9BEAB;
+  --sc-accent:     #EBA544;
+  --sc-accent-ink: #1C1307;
+  --sc-font-display: "Urbanist", system-ui, sans-serif;
+  --sc-font-text:    "Urbanist", system-ui, sans-serif;
+  --sc-shadow-color: 150 45% 3%;
+
+  --fresh-bg: #E3EEDF; --fresh-ink: #3B6342; --fresh-dot: #4F7A55;
+  --soon-bg:  #FBEFD9; --soon-ink:  #8A5300; --soon-dot:  #D98E1F;
+  --past-bg:  #FBE3E2; --past-ink:  #B02A26; --past-dot:  #D9534F;
+  --glow: #9FD3A8;
+  --hi: #F4FFF6; --shade: #020604; --deep: #071009; --accent-hi: #F3B65E;
+  --frame: #1B2B21; --frame-edge: #2C4033;
+  --door-a: #17291E; --door-b: #1F3528; --door-c: #243B2D; --door-d: #142219;
+  --device-hi: #2A3A30; --device-lo: #111A14; --device-cam: #0B0F0C;
+  --paper: #F6F8F3; --paper-card: #FDFEFB; --paper-well: #EDF1EA; --paper-ink: #151A16; --paper-soft: #5D6760;
+}
+html, body { overflow-x: clip; }
+body { font-weight: 450; letter-spacing: 0.002em; }
+::selection { background: var(--sc-accent); color: var(--sc-accent-ink); }
+:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 3px; border-radius: 6px; transition: none; }
+html { scrollbar-color: var(--frame-edge) var(--sc-canvas); }
+.sc-display { font-weight: 700; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* ------------------------------------------------------------ chrome -- */
+.bar {
+  position: fixed; inset: 0 0 auto 0; z-index: var(--sc-z-chrome);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sc-4) var(--sc-gutter);
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--sc-canvas) 0%, color-mix(in oklab, var(--sc-canvas) 70%, transparent) 55%, transparent);
+}
+.bar > * { pointer-events: auto; }
+.bar .btn { transition: background-color 240ms var(--sc-ease-out), color 240ms var(--sc-ease-out), box-shadow 240ms var(--sc-ease-out); }
+.bar:not(.solid) .btn { background: transparent; color: var(--sc-ink); box-shadow: inset 0 0 0 1px var(--sc-hairline-strong); }
+.mark { display: inline-flex; align-items: center; gap: var(--sc-3); text-decoration: none; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+.mark img { width: 32px; height: 32px; border-radius: 9px; box-shadow: var(--sc-e1); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sc-2);
+  min-height: 44px; padding: 0 var(--sc-5);
+  border-radius: var(--sc-r-pill);
+  background: var(--sc-accent); color: var(--sc-accent-ink);
+  font-weight: 700; font-size: var(--sc-t-sm); text-decoration: none; white-space: nowrap;
+  box-shadow: var(--sc-e2), inset 0 1px 0 color-mix(in oklab, var(--hi) 35%, transparent);
+  transition: background-color 160ms var(--sc-ease-out), transform 120ms var(--sc-ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--accent-hi); } }
+.btn:active { transform: translateY(1px) scale(0.98); }
+.btn--ghost { background: color-mix(in oklab, var(--sc-canvas) 55%, transparent); color: var(--sc-ink); box-shadow: inset 0 0 0 1px var(--sc-hairline-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+@media (hover: hover) and (pointer: fine) { .btn--ghost:hover { background: color-mix(in oklab, var(--sc-surface) 90%, transparent); } }
+
+/* -------------------------------------------------------------- chips -- */
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 12px 4px 8px; border-radius: var(--sc-r-pill);
+  font-size: 0.8125rem; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  background: var(--fresh-bg); color: var(--fresh-ink);
+}
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fresh-dot); }
+.chip--soon { background: var(--soon-bg); color: var(--soon-ink); }
+.chip--soon::before { background: var(--soon-dot); }
+.chip--past { background: var(--past-bg); color: var(--past-ink); }
+.chip--past::before { background: var(--past-dot); }
+
+/* =============================================================== HERO == */
+.hero .sc-stage {
+  background:
+    radial-gradient(60vmax 70vmax at var(--fx, 68%) 50%, color-mix(in oklab, var(--glow) 16%, transparent), transparent 62%),
+    radial-gradient(120vmax 80vmax at 30% 120%, var(--deep), transparent 60%);
+}
+.fridge {
+  position: absolute; z-index: 2;
+  top: 50%; left: 62%;
+  height: min(88svh, 900px); aspect-ratio: 1005 / 2185;
+  translate: -50% -46%;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px -20px var(--shade), 0 0 0 10px var(--frame), 0 0 0 11px var(--frame-edge), 0 60px 140px -40px color-mix(in oklab, var(--glow) 35%, transparent);
+}
+.fridge__clip { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; }
+.fridge__plate, .fridge__items, .frost, .fridge__tags { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fridge__plate { object-fit: cover; transform-origin: 50% 40%; }
+.fridge__items, .fridge__tags { transform-origin: 50% 40%; }
+.item { position: absolute; translate: -50% -86%; }
+.item img { width: 100%; height: auto; max-width: none; transform-origin: 50% 86%; filter: drop-shadow(0 10px 10px color-mix(in oklab, var(--shade) 25%, transparent)); }
+.frost { cursor: crosshair; touch-action: pan-y; transform-origin: 50% 50%; }
+.tag { position: absolute; translate: -50% -100%; }
+.js .tag { opacity: 0; transform: translateY(8px) scale(0.96); transition: opacity 260ms var(--sc-ease-out), transform 260ms var(--sc-ease-out); box-shadow: var(--sc-e2); }
+.js .tags-on .tag { opacity: 1; transform: none; }
+.tags-on .tag:nth-child(2) { transition-delay: 50ms; } .tags-on .tag:nth-child(3) { transition-delay: 100ms; }
+.tags-on .tag:nth-child(4) { transition-delay: 150ms; } .tags-on .tag:nth-child(5) { transition-delay: 200ms; }
+.door {
+  position: absolute; z-index: 3; top: 2%; left: 100%; width: 34%; height: 96%;
+  transform-origin: 0 50%; transform: perspective(1400px) rotateY(-62deg);
+  border-radius: 6px 16px 16px 6px;
+  background: linear-gradient(90deg, var(--door-a) 0%, var(--door-b) 30%, var(--door-c) 70%, var(--door-d) 100%);
+  box-shadow: inset 1px 0 0 color-mix(in oklab, var(--hi) 12%, transparent), 30px 30px 60px -20px var(--shade);
+}
+.door::before { content: ""; position: absolute; left: 12%; right: 12%; top: 18%; height: 3px; border-radius: 3px; background: color-mix(in oklab, var(--hi) 12%, transparent); box-shadow: 0 28vh 0 color-mix(in oklab, var(--hi) 10%, transparent), 0 52vh 0 color-mix(in oklab, var(--hi) 8%, transparent); }
+.hint {
+  position: absolute; z-index: 4; left: 50%; bottom: -3.2rem; translate: -50% 0;
+  font-size: var(--sc-t-sm); color: var(--sc-ink-soft); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: var(--sc-2);
+  transition: opacity 400ms var(--sc-ease-out);
+}
+.hint svg { width: 18px; height: 18px; }
+.wiped .hint { opacity: 0; }
+.hint .t-touch { display: none; }
+@media (hover: none) { .hint .t-mouse { display: none; } .hint .t-touch { display: inline; } }
+
+.hero__copy { left: var(--sc-gutter); top: 50%; bottom: auto; translate: 0 -50%; max-width: min(36rem, 44vw); }
+.hero__copy h1 { font-size: clamp(2.6rem, 1.3rem + 3.3vw, 4.6rem); line-height: 1.0; letter-spacing: -0.035em; margin: 0; max-width: 15ch; }
+.hero__copy p { margin: var(--sc-5) 0 0; font-size: var(--sc-t-lg); line-height: 1.5; color: var(--sc-ink-soft); max-width: 30ch; }
+.hero__cta { margin-top: var(--sc-6); display: flex; gap: var(--sc-3); flex-wrap: wrap; }
+.hero__beat2 { left: var(--sc-gutter); top: 50%; bottom: auto; translate: 0 -50%; max-width: min(34rem, 42vw); }
+.hero__beat2 h2 { font-size: var(--sc-t-2xl); line-height: 1.04; letter-spacing: -0.03em; margin: 0; max-width: 13ch; }
+.hero__beat2 p { margin: var(--sc-4) 0 0; color: var(--sc-ink-soft); font-size: var(--sc-t-lg); max-width: 28ch; }
+
+.hero .sc-scrim--band { display: none; z-index: 5; }
+@media (max-width: 860px) {
+  .fridge { left: 50%; top: 7svh; translate: -50% 0; height: 56svh; }
+  .door { width: 30%; }
+  .hint { bottom: auto; top: calc(100% + 0.9rem); }
+  .hero__copy, .hero__beat2 { top: auto; bottom: max(1.5rem, env(safe-area-inset-bottom)); translate: none; max-width: none; right: var(--sc-gutter); }
+  .hero__copy h1 { font-size: clamp(2rem, 8.6vw, 2.6rem); max-width: 16ch; }
+  .hero__copy p { font-size: var(--sc-t-base); margin-top: var(--sc-3); }
+  .hero__cta { margin-top: var(--sc-4); }
+  .hero__beat2 h2 { font-size: clamp(1.8rem, 7.6vw, 2.3rem); }
+  .hero__beat2 p { font-size: var(--sc-t-base); }
+  .hero .sc-scrim--band { display: block; }
+}
+
+/* ============================================================ TENSION == */
+.tension { padding-block: clamp(6rem, 16vh, 12rem) clamp(5rem, 12vh, 9rem); }
+.tension__lines { display: grid; gap: clamp(2.5rem, 8vh, 6rem); }
+.tension__line { margin: 0; font-family: var(--sc-font-display); font-weight: 650; font-size: clamp(1.9rem, 1rem + 3.4vw, 4.4rem); line-height: 1.04; letter-spacing: -0.032em; max-width: 17ch; }
+.tension__line:nth-child(2) { justify-self: end; text-align: right; }
+.tension__line:nth-child(3) { justify-self: center; }
+.tension__line em { font-style: normal; color: var(--sc-ink-soft); }
+.tension__line--last { justify-self: start; color: var(--sc-accent); max-width: 16ch; }
+
+/* =============================================================== PEAK == */
+.peak .sc-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: var(--sc-6); padding: 0 var(--sc-gutter); }
+.peak__left { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--sc-6); }
+.peak__caps { position: relative; height: 11.5rem; }
+.cap { position: absolute; left: 0; top: 0; max-width: 26ch; }
+.cap h2 { margin: 0; font-size: var(--sc-t-2xl); line-height: 1.02; letter-spacing: -0.03em; }
+.cap p { margin: var(--sc-3) 0 0; color: var(--sc-ink-soft); max-width: 32ch; }
+.shelf { position: relative; padding: clamp(2.5rem, 7vh, 4.5rem) clamp(1rem, 2.4vw, 2rem) clamp(1.25rem, 3vh, 2rem); border-radius: var(--sc-r-lg); background: var(--sc-surface) url(assets/fridge-empty.webp) 50% 45% / cover no-repeat; max-width: 620px; box-shadow: var(--sc-e3), 0 0 0 8px var(--frame), 0 0 0 9px var(--frame-edge), 0 40px 120px -40px color-mix(in oklab, var(--glow) 40%, transparent); }
+.shelf__row { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 4%; padding: 0 2% 16px; }
+.shelf__row + .shelf__row { margin-top: clamp(1.75rem, 5vh, 3rem); grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 12%; }
+.shelf__row::after { /* the glass */
+  content: ""; position: absolute; left: -4%; right: -4%; bottom: 0; height: 14px; border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--glow) 35%, transparent), color-mix(in oklab, var(--fresh-dot) 12%, transparent) 40%, color-mix(in oklab, var(--deep) 60%, transparent));
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--hi) 25%, transparent) inset, 0 18px 30px -10px var(--shade);
+}
+.slot { position: relative; aspect-ratio: 1; }
+.slot img { width: 100%; height: auto; max-width: none; filter: drop-shadow(0 8px 8px color-mix(in oklab, var(--shade) 30%, transparent)); transition: opacity 120ms linear; }
+.finder { position: absolute; inset: 6% 2% 4%; pointer-events: none; opacity: 0; }
+.finder i { position: absolute; width: 34px; height: 34px; border: 3px solid var(--sc-ink); }
+.finder i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.finder i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+.finder i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+.finder i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+.flash { position: absolute; inset: 0; background: var(--hi); border-radius: 20px; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.flyers { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.flyer { position: absolute; left: 0; top: 0; max-width: none; opacity: 0; transform-origin: 0 0; will-change: transform; filter: drop-shadow(0 12px 14px color-mix(in oklab, var(--shade) 35%, transparent)); }
+
+.phone {
+  position: relative; justify-self: center;
+  height: min(80svh, 720px); aspect-ratio: 9 / 19;
+  border-radius: 46px; padding: 12px;
+  background: linear-gradient(160deg, var(--device-hi), var(--device-lo) 60%);
+  box-shadow: var(--sc-e3), inset 0 1px 0 color-mix(in oklab, var(--hi) 14%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--hi) 5%, transparent);
+}
+.screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: var(--paper); color: var(--paper-ink); display: flex; flex-direction: column; }
+.screen__top { height: 34px; display: flex; justify-content: center; align-items: center; }
+.screen__top::before { content: ""; width: 34%; height: 22px; border-radius: 12px; background: var(--device-cam); }
+.screen__head { padding: 8px 20px 12px; }
+.screen__head h3 { margin: 0; font-size: 1.45rem; font-weight: 750; letter-spacing: -0.02em; }
+.screen__head p { margin: 2px 0 0; font-size: 0.8125rem; color: var(--paper-soft); }
+.rows { position: relative; flex: 1; padding: 0 12px; }
+.skel { position: absolute; left: 12px; right: 12px; height: var(--rowh, 58px); border-radius: 16px; background: var(--paper-well); transition: opacity 200ms linear; }
+.skel::before, .skel::after { content: ""; position: absolute; top: 50%; border-radius: 6px; background: color-mix(in oklab, var(--paper-soft) 16%, transparent); }
+.skel::before { left: 10px; width: 40px; height: 40px; translate: 0 -50%; border-radius: 12px; }
+.skel::after { left: 62px; width: 42%; height: 10px; translate: 0 -50%; }
+@media (max-width: 860px) { .skel { left: 8px; right: 8px; border-radius: 12px; } .skel::before { width: 28px; height: 28px; left: 6px; } .skel::after { left: 44px; } }
+.row {
+  position: absolute; left: 12px; right: 12px; height: var(--rowh, 58px);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 0 8px; border-radius: 16px; background: var(--paper-card);
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--shade) 5%, transparent);
+  will-change: transform, opacity;
+}
+.js .row { opacity: 0; }
+.row__img { width: 42px; height: 42px; border-radius: 12px; background: var(--paper-well); display: grid; place-items: center; }
+.row__img img { width: 40px; height: 40px; max-width: none; }
+.js .row__img img { opacity: 0; }
+.js .row.landed .row__img img { opacity: 1; }
+.row b { display: block; font-size: 0.95rem; font-weight: 700; line-height: 1.2; }
+.row small { display: block; font-size: 0.75rem; color: var(--paper-soft); }
+.js .row .chip { opacity: 0; transform: scale(0.94); transition: opacity 220ms var(--sc-ease-out), transform 220ms var(--sc-ease-out); font-size: 0.72rem; }
+.js .sorted .row .chip { opacity: 1; transform: none; }
+.screen__note { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 0.6875rem; color: var(--paper-soft); }
+
+@media (max-width: 860px) {
+  .peak .sc-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0; align-content: start; padding-top: max(4.5rem, 9svh); }
+  .peak__left { display: contents; }
+  .peak__caps { order: 1; height: 6.6rem; }
+  .cap h2 { font-size: clamp(1.6rem, 6.8vw, 2.1rem); }
+  .cap p { font-size: var(--sc-t-sm); margin-top: var(--sc-2); }
+  .shelf__row + .shelf__row { margin-top: 1.1rem; }
+  .shelf { order: 2; padding: 1.4rem 0.75rem 0.8rem; max-width: none; box-shadow: var(--sc-e3), 0 0 0 5px var(--frame); }
+  .phone { order: 3; height: min(50svh, 440px); aspect-ratio: auto; width: min(84vw, 330px); border-radius: 34px; padding: 8px; align-self: start; margin-top: var(--sc-5); }
+  .screen { border-radius: 27px; }
+  .screen__top { height: 22px; } .screen__top::before { height: 14px; }
+  .screen__head { padding: 4px 16px 8px; } .screen__head h3 { font-size: 1.1rem; } .screen__head p { font-size: 0.7rem; }
+  .row { --rowh: 38px; border-radius: 12px; gap: 8px; padding: 0 8px; left: 8px; right: 8px; }
+  .row__img { width: 30px; height: 30px; border-radius: 9px; } .row__img img { width: 28px; height: 28px; }
+  .row b { font-size: 0.8rem; } .row small { display: none; }
+  .row .chip { font-size: 0.62rem; padding: 4px 8px; }
+  .screen__note { display: none; }
+  .screen__head h3::after { content: "Sample"; margin-left: 8px; font-size: 0.6rem; font-weight: 600; color: var(--paper-soft); vertical-align: middle; }
+}
+
+/* =============================================================== BILL == */
+.bill .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.bill figure { margin: 0; justify-self: end; width: min(100%, 420px); border-radius: var(--sc-r-lg); overflow: hidden; box-shadow: var(--sc-e3); }
+.bill figure img { width: 100%; height: auto; }
+.soon { color: var(--sc-accent); font-weight: 650; }
+.bill h2, .rail__lead h2, .nudge h2 { font-weight: 780; letter-spacing: -0.035em; }
+.bill h2 { margin: 0; }
+.bill .sc-body { margin-top: var(--sc-5); font-size: var(--sc-t-lg); line-height: 1.55; max-width: 34ch; }
+@media (max-width: 860px) { .bill .sc-wrap { grid-template-columns: minmax(0, 1fr); } .bill figure { justify-self: start; width: min(100%, 360px); } }
+
+/* =============================================================== RAIL == */
+.rail-act .sc-stage { display: flex; align-items: center; }
+.rail { gap: clamp(1rem, 2vw, 1.75rem); padding-inline: var(--sc-gutter); align-items: stretch; }
+.rail__lead { flex: 0 0 min(30rem, 80vw); align-self: center; padding-right: var(--sc-6); }
+.rail__lead h2 { margin: 0; }
+.rail__lead p { margin-top: var(--sc-4); }
+.food {
+  flex: 0 0 clamp(15rem, 22vw, 19rem);
+  padding: var(--sc-5); border-radius: var(--sc-r-lg);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--sc-surface) 100%, var(--hi) 3%), var(--sc-surface));
+  box-shadow: var(--sc-e2), var(--sc-edge);
+  display: flex; flex-direction: column;
+}
+.food__img { aspect-ratio: 1; display: grid; place-items: center; margin: -8px -8px var(--sc-3); border-radius: var(--sc-r-md); background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 14%, transparent), transparent); }
+.food__img img { width: 82%; height: auto; filter: drop-shadow(0 14px 14px color-mix(in oklab, var(--shade) 35%, transparent)); }
+.food h3 { margin: 0; font-size: var(--sc-t-xl); letter-spacing: -0.02em; line-height: 1.1; }
+.food .local { margin: 4px 0 0; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+.food dl { margin: var(--sc-5) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sc-3); padding-top: var(--sc-4); border-top: 1px solid var(--sc-hairline); }
+.food dt { font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+.food dd { margin: 2px 0 0; font-size: var(--sc-t-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rail__note { flex: 0 0 min(22rem, 70vw); align-self: end; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); padding-bottom: var(--sc-5); }
+
+/* ============================================================== NUDGE == */
+.nudge .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.notes { position: relative; padding-top: var(--sc-6); max-width: 26rem; width: 100%; }
+.note {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 16px; border-radius: 22px;
+  background: var(--paper); color: var(--paper-ink);
+  box-shadow: var(--sc-e3);
+  max-width: 26rem;
+}
+.note img { width: 38px; height: 38px; border-radius: 9px; }
+.note header { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--paper-soft); }
+.note b { display: block; margin-top: 2px; font-size: 1rem; }
+.note p { margin: 2px 0 0; font-size: 0.95rem; color: var(--paper-ink); line-height: 1.4; }
+.note--back { position: absolute; top: 0; left: 6%; right: 6%; max-width: none; opacity: 0.55; transform: scale(0.94); filter: blur(0.4px); }
+.nudge h2 { margin: 0; }
+.nudge .sc-body { margin-top: var(--sc-5); font-size: var(--sc-t-lg); line-height: 1.55; max-width: 32ch; }
+@media (max-width: 860px) { .nudge .sc-wrap { grid-template-columns: minmax(0, 1fr); } .notes { order: 2; } }
+
+/* ============================================================== CLOSE == */
+.close .sc-stage { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 var(--sc-gutter);
+  background: radial-gradient(50vmax 40vmax at 50% 100%, color-mix(in oklab, var(--glow) 18%, transparent), transparent 70%); }
+.close__inner { display: grid; justify-items: center; gap: var(--sc-5); }
+.close__inner img { width: 72px; height: 72px; border-radius: 18px; box-shadow: var(--sc-e3); }
+.close h2 { margin: 0; max-width: 14ch; }
+.close p { margin: 0; color: var(--sc-ink-soft); font-size: var(--sc-t-lg); max-width: 34ch; }
+.close .btn { min-height: 54px; padding: 0 var(--sc-7); font-size: var(--sc-t-base); }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: var(--sc-4); flex-wrap: wrap; padding: var(--sc-5) var(--sc-gutter); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+.foot nav { display: flex; gap: var(--sc-5); }
+.foot a { text-decoration: none; } .foot a:hover { color: var(--sc-ink); }
+
+/* ------------------------------------------------------------ motion -- */
+/* the fridge light flickers on when the page opens */
+@keyframes light-on { 0% { filter: brightness(0.18) saturate(0.6); } 9% { filter: brightness(0.85); } 13% { filter: brightness(0.3); } 22% { filter: brightness(1.05); } 30%, 100% { filter: none; } }
+@keyframes glow-on { 0%, 18% { opacity: 0; } 100% { opacity: 1; } }
+.js .fridge__clip { animation: light-on 1300ms var(--sc-ease-out) 250ms both; }
+.js .hero .sc-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40vmax 50vmax at 68% 50%, color-mix(in oklab, var(--glow) 10%, transparent), transparent 60%); animation: glow-on 1600ms var(--sc-ease-out) 250ms both; }
+@media (max-width: 860px) { .js .hero .sc-stage::after { background: radial-gradient(60vmax 50vmax at 50% 32%, color-mix(in oklab, var(--glow) 12%, transparent), transparent 60%); } }
+/* camera shutter: the shelf dips for a beat */
+.shelf { transition: transform 180ms var(--sc-ease-out); }
+.shelf.snap { transform: scale(0.985); }
+/* the item that goes off first gets one pulse once sorted */
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--past-dot) 55%, transparent), 0 4px 16px color-mix(in oklab, var(--shade) 5%, transparent); } 100% { box-shadow: 0 0 0 10px transparent, 0 4px 16px color-mix(in oklab, var(--shade) 5%, transparent); } }
+.sorted .row.first { animation: ring 900ms var(--sc-ease-out) 2; }
+/* notification drops in like a real banner */
+@keyframes drop { 0% { opacity: 0; transform: translateY(-28px) scale(0.96); } 60% { opacity: 1; transform: translateY(4px) scale(1.005); } 100% { opacity: 1; transform: none; } }
+@keyframes drop-back { 0% { opacity: 0; transform: translateY(-16px) scale(0.9); } 100% { opacity: 0.55; transform: scale(0.94); } }
+.js .notes:not(.in) .note { opacity: 0; }
+.notes.in .note:not(.note--back) { animation: drop 700ms var(--sc-ease-out) 450ms both; }
+.notes.in .note--back { animation: drop-back 600ms var(--sc-ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .fridge__clip, .js .hero .sc-stage::after { animation: none; }
+  .js .notes .note:not(.note--back) { opacity: 1; animation: none; }
+  .js .notes .note--back { opacity: 0.55; animation: none; }
+  .sorted .row.first { animation: none; }
+  .frost, .hint { display: none; }
+  .tag { opacity: 1; transform: none; }
+  .door { transform: perspective(1400px) rotateY(-70deg); }
+}
+</style>
+</head>
+<body>
+
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="ShelfCare home"><img src="assets/icon.png" alt="" width="32" height="32">ShelfCare</a>
+  <a class="btn" href="#join">Get early access</a>
+</header>
+
+<main id="top">
+
+  <!-- 1 · RECOGNITION: the frosted fridge. Signature move lives here. -->
+  <section class="hero" data-sc-act="pin" data-sc-span="2.1" data-sc-drift="#0C1812">
+    <div data-sc-stage>
+      <div class="fridge" id="fridge">
+        <div class="fridge__clip">
+          <img class="fridge__plate" src="assets/fridge-empty.webp" width="1005" height="2185" alt="An open fridge with a dabba, coriander, milk, eggs, paneer, tomatoes, brinjal, green chillies and limes on three shelves">
+          <div class="fridge__items" aria-hidden="true">
+            <div class="item" style="left:20%;top:38.8%;width:31%"><img src="assets/dabba.webp" alt=""></div>
+            <div class="item" style="left:50%;top:38.8%;width:31%"><img src="assets/coriander.webp" alt=""></div>
+            <div class="item" style="left:80%;top:38.8%;width:30%"><img src="assets/milk.webp" alt=""></div>
+            <div class="item" style="left:19%;top:58.4%;width:31%"><img src="assets/eggs.webp" alt=""></div>
+            <div class="item" style="left:50%;top:58.4%;width:30%"><img src="assets/paneer.webp" alt=""></div>
+            <div class="item" style="left:81%;top:58.4%;width:31%"><img src="assets/tomato.webp" alt=""></div>
+            <div class="item" style="left:23%;top:92.4%;width:38%"><img src="assets/brinjal.webp" alt=""></div>
+            <div class="item" style="left:50%;top:93%;width:30%"><img src="assets/chilli.webp" alt=""></div>
+            <div class="item" style="left:79%;top:92.4%;width:32%"><img src="assets/lime.webp" alt=""></div>
+          </div>
+          <div class="fridge__tags" aria-hidden="true">
+            <span class="tag chip chip--past" style="left:50%;top:25%">Today</span>
+            <span class="tag chip chip--soon" style="left:80%;top:22%">Tomorrow</span>
+            <span class="tag chip" style="left:50%;top:50%">3 days</span>
+            <span class="tag chip chip--soon" style="left:81%;top:49%">2 days</span>
+            <span class="tag chip" style="left:79%;top:83%">11 days</span>
+          </div>
+          <canvas class="frost" id="frost" aria-hidden="true"></canvas>
+        </div>
+        <div class="door" aria-hidden="true"></div>
+        <p class="hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14c3-4 5 2 8-2s5 2 8-2"/></svg>
+          <span class="t-mouse">Wipe the glass</span><span class="t-touch">Swipe across the glass</span>
+        </p>
+      </div>
+      <div class="sc-scrim sc-scrim--band" aria-hidden="true"></div>
+
+      <div class="sc-copy hero__copy" data-sc-cue="0 0.42 0">
+        <h1 data-sc-kinetic="lines">Eat it before it goes off.</h1>
+        <p>Photograph your fridge shelf. ShelfCare reminds you before anything spoils.</p>
+        <div class="hero__cta"><a class="btn" href="#join">Get early access</a></div>
+      </div>
+      <div class="sc-copy hero__beat2" data-sc-cue="0.5">
+        <h2 data-sc-kinetic="lines">Every item, with the days it has left.</h2>
+        <p>Coriander today. Milk tomorrow. The paneer still has three days.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · TENSION: type alone, no media. The quiet before the peak. -->
+  <section class="tension" data-sc-act="flow" data-sc-drift="#0A140F">
+    <div class="sc-wrap tension__lines">
+      <p class="tension__line" data-sc-cue="0.12 0.9" data-sc-kinetic="words">The coriander you bought <em>on Sunday.</em></p>
+      <p class="tension__line" data-sc-cue="0.22 0.95" data-sc-kinetic="words">The paneer hiding <em>behind the dabba.</em></p>
+      <p class="tension__line" data-sc-cue="0.32" data-sc-kinetic="words">The second packet of milk, <em>because you forgot the first.</em></p>
+      <p class="tension__line tension__line--last" data-sc-cue="0.44" data-sc-kinetic="words">You find them when it’s too late.</p>
+    </div>
+  </section>
+
+  <!-- 3 · TURN, THE PEAK: one photo, every item lands in the app, sorted. -->
+  <section class="peak" id="peak" data-sc-act="pin" data-sc-span="4" data-sc-drift="#10211A">
+    <div data-sc-stage>
+      <div class="peak__left">
+        <div class="peak__caps">
+          <div class="cap" data-sc-cue="0.0 0.22 0"><h2>Take one photo.</h2><p>Or fifteen in a row. Point at the shelf and tap.</p></div>
+          <div class="cap" data-sc-cue="0.25 0.64"><h2>It reads every item.</h2><p>Paneer, curd, a dabba of sambar. Loose or packed.</p></div>
+          <div class="cap" data-sc-cue="0.68"><h2>Sorted by what goes off first.</h2><p>So tonight’s dinner picks itself.</p></div>
+        </div>
+        <div class="shelf">
+          <div class="shelf__row" id="shelfRow"></div><div class="shelf__row" id="shelfRow2"></div>
+          <div class="finder" id="finder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="flash" id="flash" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="phone" aria-label="ShelfCare app showing the shelf sorted by days left">
+        <div class="screen">
+          <div class="screen__top"></div>
+          <div class="screen__head"><h3>Your shelf</h3><p id="shelfCount">Reading photo</p></div>
+          <div class="rows" id="rows"></div>
+          <div class="screen__note">Sample shelf</div>
+        </div>
+      </div>
+      <div class="flyers" id="flyers" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 4 · THE BILL: a reveal. Honest about it being next. -->
+  <section class="bill sc-section" data-sc-act="flow" data-sc-drift="#0E1C15">
+    <div class="sc-wrap">
+      <div class="sc-stack" data-sc-in data-sc-stagger="70">
+        <h2 class="sc-display sc-display--md">Ordered online? Share the bill.</h2>
+        <p class="sc-body">Forward the invoice from your grocery app and every line lands on your shelf with its own date. No typing. <span class="soon">Coming soon.</span></p>
+      </div>
+      <figure data-sc-reveal="up" data-sc-reveal-at="0.1 0.5">
+        <img src="assets/scene-door.webp" width="804" height="1748" alt="A grocery bill held on a green fridge door by a tomato magnet" loading="lazy" style="aspect-ratio:804/1120;object-fit:cover;object-position:50% 32%">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 · RANGE: Indian shelf life, item by item. -->
+  <section class="rail-act" data-sc-act="pan" data-sc-span="3.2" data-sc-drift="#0B1711">
+    <div data-sc-stage>
+      <div class="rail" data-sc-pan="0.06">
+        <div class="rail__lead">
+          <h2 class="sc-display sc-display--md">Shelf life, for an Indian kitchen.</h2>
+          <p class="sc-body">Kothamalli is not kale. ShelfCare starts from how long our food actually lasts, then learns from the dates you change.</p>
+        </div>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/coriander.webp" alt="" loading="lazy"></div><h3>Coriander</h3><p class="local"><span lang="hi">धनिया</span>, <span lang="ta">கொத்தமல்லி</span></p><dl><div><dt>Fridge</dt><dd>4 days</dd></div><div><dt>Freezer</dt><dd>60 days</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/paneer.webp" alt="" loading="lazy"></div><h3>Paneer</h3><p class="local">Fresh, from the dairy</p><dl><div><dt>Fridge</dt><dd>5 days</dd></div><div><dt>Freezer</dt><dd>60 days</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/batter.webp" alt="" loading="lazy"></div><h3>Idli batter</h3><p class="local"><span lang="ta">இட்லி மாவு</span>, no preservative</p><dl><div><dt>Fridge</dt><dd>3 days</dd></div><div><dt>Freezer</dt><dd>Skip it</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/milk.webp" alt="" loading="lazy"></div><h3>Milk</h3><p class="local"><span lang="hi">दूध</span>, <span lang="ta">பால்</span></p><dl><div><dt>Fridge</dt><dd>2 days</dd></div><div><dt>Freezer</dt><dd>30 days</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/curd.webp" alt="" loading="lazy"></div><h3>Curd</h3><p class="local"><span lang="hi">दही</span>, <span lang="ta">தயிர்</span></p><dl><div><dt>Fridge</dt><dd>7 days</dd></div><div><dt>Freezer</dt><dd>Skip it</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/chilli.webp" alt="" loading="lazy"></div><h3>Green chilli</h3><p class="local"><span lang="hi">हरी मिर्च</span>, <span lang="ta">பச்சை மிளகாய்</span></p><dl><div><dt>Fridge</dt><dd>10 days</dd></div><div><dt>Freezer</dt><dd>120 days</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/tomato.webp" alt="" loading="lazy"></div><h3>Tomato</h3><p class="local"><span lang="hi">टमाटर</span>, <span lang="ta">தக்காளி</span></p><dl><div><dt>Fridge</dt><dd>5 days</dd></div><div><dt>Freezer</dt><dd>60 days</dd></div></dl></article>
+        <article class="food"><div class="food__img" data-sc-tilt="6"><img src="assets/eggs.webp" alt="" loading="lazy"></div><h3>Eggs</h3><p class="local"><span lang="hi">अंडा</span>, <span lang="ta">முட்டை</span></p><dl><div><dt>Fridge</dt><dd>21 days</dd></div><div><dt>Counter</dt><dd>7 days</dd></div></dl></article>
+        <p class="rail__note">Starting estimates, not rules. Always trust the pack date and your nose.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · THE NUDGE: a calm document beat. -->
+  <section class="nudge sc-section" data-sc-act="flow" data-sc-drift="#0E1C15">
+    <div class="sc-wrap">
+      <div class="notes" id="notes">
+        <div class="note note--back" aria-hidden="true"><img src="assets/icon.png" alt=""><div><header><span>ShelfCare</span><span>Yesterday</span></header><b>Milk goes off tomorrow</b></div></div>
+        <div class="note"><img src="assets/icon.png" alt=""><div><header><span>ShelfCare</span><span>7:00 PM</span></header><b>Paneer goes off tomorrow</b><p>Paneer butter masala tonight?</p></div></div>
+      </div>
+      <div class="sc-stack" data-sc-in data-sc-stagger="70">
+        <h2 class="sc-display sc-display--md">One nudge, the evening before.</h2>
+        <p class="sc-body">Not ten alerts a day. Just a heads up while there’s still time to cook it, with an idea for what to make.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · COMMITMENT -->
+  <section id="join" class="close" data-sc-act="pin" data-sc-span="1.15" data-sc-drift="#0C1812">
+    <div data-sc-stage data-sc-spotlight>
+      <div class="close__inner">
+        <img src="assets/icon.png" alt="" width="72" height="72" data-sc-cue="0">
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0" data-sc-kinetic="lines">Waste less, without trying.</h2>
+        <p data-sc-cue="0">iPhone first, Android early next year. Join the early access list and we’ll send you the link.</p>
+        <a class="btn" href="mailto:hello@shelfcare.in?subject=ShelfCare%20early%20access" data-sc-magnet="0.26" data-sc-cue="0" data-sc-rise="0">Get early access</a>
+      </div>
+      <footer class="foot">
+        <span>© 2026 ShelfCare. Made in Coimbatore.</span>
+        <nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="mailto:hello@shelfcare.in">Contact</a></nav>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const span = (p, a, b) => clamp((p - a) / (b - a));
+  const progress = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
+
+  /* ---------------- HERO: layered planes + the frost you wipe ---------------- */
+  const hero = document.querySelector('.hero');
+  const bar = document.querySelector('.bar');
+  const fridge = document.getElementById('fridge');
+  const plate = fridge.querySelector('.fridge__plate');
+  const items = [...fridge.querySelectorAll('.item img')];
+  const itemsLayer = fridge.querySelector('.fridge__items');
+  const tagsLayer = fridge.querySelector('.fridge__tags');
+  const door = fridge.querySelector('.door');
+  const canvas = document.getElementById('frost');
+  const ctx = canvas.getContext('2d');
+  const fog = new Image();
+  let fogReady = false, wiped = 0;
+
+  function sizeFrost() {
+    const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
+    paintFog(1);
+  }
+  function paintFog(a) {
+    if (!fogReady) return;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
+    ctx.drawImage(fog, 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1;
+  }
+  fog.onload = () => { fogReady = true; sizeFrost(); };
+  fog.src = 'assets/fog.webp';
+  let last = null;
+  function wipe(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * canvas.width / r.width, y = (e.clientY - r.top) * canvas.height / r.height;
+    const rad = canvas.width * 0.15;
+    ctx.globalCompositeOperation = 'destination-out';
+    const steps = last ? Math.ceil(Math.hypot(x - last.x, y - last.y) / (rad * 0.3)) : 1;
+    for (let i = 1; i <= steps; i++) {
+      const px = last ? last.x + (x - last.x) * i / steps : x, py = last ? last.y + (y - last.y) * i / steps : y;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
+      g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(0.6, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    last = { x, y };
+    if (++wiped > 6) document.body.classList.add('wiped');
+  }
+  canvas.addEventListener('pointermove', wipe);
+  canvas.addEventListener('pointerleave', () => last = null);
+  canvas.addEventListener('pointerdown', e => { last = null; wipe(e); });
+  addEventListener('resize', () => { sizeFrost(); layoutPeak(); });
+
+  let t = 0;
+  function heroFrame() {
+    const p = reduce ? 1 : progress(hero);
+    const push = ease(span(p, 0, 1));
+    if (!reduce) {
+      fridge.style.transform = `translateY(${-3 * push}vh)`;
+      plate.style.transform = `scale(${1 + 0.05 * push})`;
+      itemsLayer.style.transform = `scale(${1 + 0.05 * push})`;
+      tagsLayer.style.transform = `scale(${1 + 0.05 * push})`;
+      items.forEach((im, i) => { im.style.transform = `scale(${1 + (0.05 + (i % 3) * 0.015) * push})`; });
+      door.style.transform = `perspective(1400px) rotateY(${-62 - 18 * push}deg)`;
+      const clear = span(p, 0.08, 0.42);
+      canvas.style.opacity = (1 - clear).toFixed(3);
+      canvas.style.transform = `scale(${1 + 0.12 * clear})`;
+      canvas.style.pointerEvents = clear > 0.9 ? 'none' : '';
+      // the glass slowly fogs back over the places you wiped
+      if (fogReady && clear < 0.9 && (t++ % 3 === 0)) paintFog(0.012);
+    }
+    fridge.classList.toggle('tags-on', reduce || p > 0.3);
+    bar.classList.toggle('solid', hero.getBoundingClientRect().bottom < innerHeight * 0.5);
+  }
+
+  /* ---------------- PEAK: one photo, items fly into the phone, then sort ---------------- */
+  const peak = document.getElementById('peak');
+  const stage = peak.querySelector('[data-sc-stage]');
+  const shelfRow = document.getElementById('shelfRow'), shelfRow2 = document.getElementById('shelfRow2');
+  const rowsEl = document.getElementById('rows');
+  const flyersEl = document.getElementById('flyers');
+  const finder = document.getElementById('finder');
+  const flash = document.getElementById('flash');
+  const count = document.getElementById('shelfCount');
+  const shelfEl = peak.querySelector('.shelf');
+  // sample shelf, captured left to right
+  const SHELF = [
+    { key: 'milk',      name: 'Milk',        meta: '500 ml',  days: 1 },
+    { key: 'coriander', name: 'Coriander',   meta: '1 bunch', days: 0 },
+    { key: 'paneer',    name: 'Paneer',      meta: '200 g',   days: 3 },
+    { key: 'eggs',      name: 'Eggs',        meta: '6 eggs',       days: 18 },
+    { key: 'tomato',    name: 'Tomato',      meta: '500 g',   days: 4 },
+    { key: 'batter',    name: 'Idli batter', meta: '1 kg',    days: 2 },
+    { key: 'carrot',    name: 'Carrot',      meta: '250 g',   days: 12 },
+  ];
+  const label = d => d <= 0 ? ['Today', 'chip--past'] : d === 1 ? ['Tomorrow', 'chip--soon'] : d <= 2 ? [d + ' days', 'chip--soon'] : [d + ' days', ''];
+  const order = SHELF.map((_, i) => i).sort((a, b) => SHELF[a].days - SHELF[b].days);
+  const rank = []; order.forEach((idx, r) => rank[idx] = r);
+
+  const slots = [], rows = [], flyers = [], skels = [];
+  SHELF.forEach((it, i) => {
+    const s = document.createElement('div'); s.className = 'slot';
+    s.innerHTML = `<img src="assets/${it.key}.webp" alt="${it.name}">`; (i < 4 ? shelfRow : shelfRow2).appendChild(s); slots.push(s);
+    const [txt, cls] = label(it.days);
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<div class="row__img"><img src="assets/${it.key}.webp" alt=""></div><div><b>${it.name}</b><small>${it.meta}</small></div><span class="chip ${cls}">${txt}</span>`;
+    const sk = document.createElement('div'); sk.className = 'skel'; sk.setAttribute('aria-hidden', 'true'); rowsEl.appendChild(sk); skels.push(sk);
+    if (i === order[0]) r.classList.add('first');
+    rowsEl.appendChild(r); rows.push(r);
+    const f = document.createElement('img'); f.className = 'flyer'; f.src = `assets/${it.key}.webp`; f.alt = '';
+    flyersEl.appendChild(f); flyers.push(f);
+  });
+
+  let rowH = 58, gap = 8, geo = [];
+  function layoutPeak() {
+    rowH = parseFloat(getComputedStyle(rows[0]).height) || 58; gap = rowH > 50 ? 8 : 6;
+    rows.forEach((r, i) => { r.style.top = (i * (rowH + gap)) + 'px'; skels[i].style.top = r.style.top; });
+    const sr = stage.getBoundingClientRect();
+    geo = SHELF.map((_, i) => {
+      const a = slots[i].getBoundingClientRect();
+      const thumb = rows[i].querySelector('.row__img img');
+      const prev = rows[i].style.transform; rows[i].style.transform = 'none';
+      const b = thumb.getBoundingClientRect(); rows[i].style.transform = prev;
+      return { x0: a.left - sr.left, y0: a.top - sr.top, w0: a.width, x1: b.left - sr.left, y1: b.top - sr.top, w1: b.width };
+    });
+  }
+
+  function peakFrame() {
+    const p = reduce ? 1 : progress(peak);
+    finder.style.opacity = (span(p, 0.02, 0.08) * (1 - span(p, 0.2, 0.26))).toFixed(3);
+    const fl = span(p, 0.15, 0.17) * (1 - span(p, 0.17, 0.23));
+    flash.style.opacity = (fl * 0.85).toFixed(3);
+    shelfEl.classList.toggle('snap', fl > 0.3);
+    let landed = 0;
+    SHELF.forEach((_, i) => {
+      const a = 0.19 + i * 0.06, k = span(p, a, a + 0.12), e = ease(k), g = geo[i];
+      const flying = k > 0 && k < 1;
+      slots[i].firstChild.style.opacity = k <= 0 ? 1 : k >= 1 ? 0.22 : 0;
+      if (skels[i]) skels[i].style.opacity = rows[i].style.opacity > 0.5 ? 0 : 1;
+      if (g) {
+        const s = 1 + (g.w1 / g.w0 - 1) * e;
+        const x = g.x0 + (g.x1 - g.x0) * e, y = g.y0 + (g.y1 - g.y0) * e - Math.sin(Math.PI * e) * 60;
+        flyers[i].style.width = g.w0 + 'px';
+        flyers[i].style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+      }
+      flyers[i].style.opacity = flying ? 1 : 0;
+      const rowIn = span(p, a + 0.02, a + 0.08);
+      rows[i].style.opacity = rowIn.toFixed(3);
+      rows[i].classList.toggle('landed', k >= 1);
+      if (k >= 1) landed++;
+    });
+    const so = ease(span(p, 0.72, 0.86));
+    rows.forEach((r, i) => { r.style.transform = `translateY(${(rank[i] - i) * (rowH + gap) * so}px)`; });
+    peak.classList.toggle('sorted', so > 0.98);
+    count.textContent = landed === 0 ? 'Reading photo' : so > 0.98 ? `${landed} items, soonest first` : `${landed} of ${SHELF.length} items read`;
+  }
+
+
+  /* ---------------- NUDGE: the banner drops in ---------------- */
+  const notes = document.getElementById('notes');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { notes.classList.add('in'); io2.disconnect(); } }), { threshold: 0.5 });
+    io2.observe(notes);
+  } else notes.classList.add('in');
+
+  function frame() { heroFrame(); peakFrame(); requestAnimationFrame(frame); }
+  const start = () => { layoutPeak(); requestAnimationFrame(frame); };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+</body>
+</html>
