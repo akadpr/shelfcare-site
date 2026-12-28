@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en" class="no-js">
-<script>document.documentElement.className = "js";</script>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,426 +13,315 @@
 <meta property="og:image" content="https://akadpr.github.io/shelfcare-site/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/Urbanist.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="assets/coriander.webp" as="image">
-<link rel="stylesheet" href="scrollcraft.css">
-<noscript><style>[data-sc-in], [data-sc-stagger] > * { opacity: 1 !important; transform: none !important; } .frost, .hint { display: none; }</style></noscript>
 <style>
 @font-face { font-family: "Urbanist"; src: url("fonts/Urbanist.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --sc-canvas:     #0C1812;
-  --sc-surface:    #14251B;
-  --sc-ink:        #EEF3EC;
-  --sc-ink-soft:   #A9BEAB;
-  --sc-accent:     #EBA544;
-  --sc-accent-ink: #1C1307;
-  --sc-font-display: "Urbanist", system-ui, sans-serif;
-  --sc-font-text:    "Urbanist", system-ui, sans-serif;
-  --sc-shadow-color: 150 45% 3%;
-
+  --bg: #0C1812; --bg-2: #12221A; --deep: #071009;
+  --ink: #EEF3EC; --ink-soft: #A9BEAB;
+  --accent: #EBA544; --accent-hi: #F3B65E; --accent-ink: #1C1307;
+  --glow: #9FD3A8; --hi: #F4FFF6; --shade: #020604;
+  --line: color-mix(in oklab, var(--ink) 14%, transparent);
   --fresh-bg: #E3EEDF; --fresh-ink: #3B6342; --fresh-dot: #4F7A55;
   --soon-bg:  #FBEFD9; --soon-ink:  #8A5300; --soon-dot:  #D98E1F;
   --past-bg:  #FBE3E2; --past-ink:  #B02A26; --past-dot:  #D9534F;
-  --glow: #9FD3A8;
-  --hi: #F4FFF6; --shade: #020604; --deep: #071009; --accent-hi: #F3B65E;
-  --frame: #1B2B21; --frame-edge: #2C4033;
-  --door-a: #17291E; --door-b: #1F3528; --door-c: #243B2D; --door-d: #142219;
-  --device-hi: #2A3A30; --device-lo: #111A14; --device-cam: #0B0F0C;
-  --paper: #F6F8F3; --paper-card: #FDFEFB; --paper-well: #EDF1EA; --paper-ink: #151A16; --paper-soft: #5D6760;
+  --paper: #F6F8F3; --paper-card: #FDFEFB; --paper-ink: #151A16; --paper-soft: #5D6760; --paper-line: #E4E9E2;
+  --device-hi: #2A3A30; --device-lo: #111A14;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --vh: 100svh;
 }
-html, body { overflow-x: clip; }
-body { font-weight: 450; letter-spacing: 0.002em; }
-::selection { background: var(--sc-accent); color: var(--sc-accent-ink); }
-:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 3px; border-radius: 6px; transition: none; }
-html { scrollbar-color: var(--frame-edge) var(--sc-canvas); }
-.sc-display { font-weight: 700; }
-h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
+* { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; scrollbar-color: #2C4033 var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Urbanist", system-ui, sans-serif; font-weight: 450; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2 { margin: 0; font-weight: 780; letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+img { display: block; }
+
+/* every section is exactly one screen */
+.screen {
+  position: relative; height: var(--vh); min-height: 34rem; overflow: hidden;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: grid; padding: calc(4.5rem + env(safe-area-inset-top)) var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
+}
 
 /* ------------------------------------------------------------ chrome -- */
-.bar {
-  position: fixed; inset: 0 0 auto 0; z-index: var(--sc-z-chrome);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--sc-4) var(--sc-gutter);
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--sc-canvas) 0%, color-mix(in oklab, var(--sc-canvas) 70%, transparent) 55%, transparent);
-}
+.bar { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(0.9rem + env(safe-area-inset-top)) var(--gutter) 0.9rem; pointer-events: none; }
 .bar > * { pointer-events: auto; }
-.bar .btn { transition: background-color 240ms var(--sc-ease-out), color 240ms var(--sc-ease-out), box-shadow 240ms var(--sc-ease-out); }
-.bar:not(.solid) .btn { background: transparent; color: var(--sc-ink); box-shadow: inset 0 0 0 1px var(--sc-hairline-strong); }
-.mark { display: inline-flex; align-items: center; gap: var(--sc-3); text-decoration: none; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
-.mark img { width: 32px; height: 32px; border-radius: 9px; box-shadow: var(--sc-e1); }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sc-2);
-  min-height: 44px; padding: 0 var(--sc-5);
-  border-radius: var(--sc-r-pill);
-  background: var(--sc-accent); color: var(--sc-accent-ink);
-  font-weight: 700; font-size: var(--sc-t-sm); text-decoration: none; white-space: nowrap;
-  box-shadow: var(--sc-e2), inset 0 1px 0 color-mix(in oklab, var(--hi) 35%, transparent);
-  transition: background-color 160ms var(--sc-ease-out), transform 120ms var(--sc-ease-out);
-}
-@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--accent-hi); } }
-.btn:active { transform: translateY(1px) scale(0.98); }
-.btn--ghost { background: color-mix(in oklab, var(--sc-canvas) 55%, transparent); color: var(--sc-ink); box-shadow: inset 0 0 0 1px var(--sc-hairline-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-@media (hover: hover) and (pointer: fine) { .btn--ghost:hover { background: color-mix(in oklab, var(--sc-surface) 90%, transparent); } }
+.mark { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink); text-decoration: none; font-weight: 720; font-size: 1.125rem; letter-spacing: -0.01em; }
+.mark img { width: 32px; height: 32px; border-radius: 9px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0 1.5rem; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 720; font-size: 1rem; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--accent) 70%, transparent), inset 0 1px 0 color-mix(in oklab, var(--hi) 40%, transparent);
+  transition: background-color 200ms var(--ease), transform 160ms var(--ease); }
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 18px; height: 18px; transition: transform 300ms var(--ease); }
+@media (hover: hover) { .btn:hover { background: var(--accent-hi); } .btn:hover svg { transform: translateX(3px); } }
+.btn--ghost { min-height: 40px; padding: 0 1.1rem; font-size: 0.9rem; background: color-mix(in oklab, var(--bg) 60%, transparent); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+@media (hover: hover) { .btn--ghost:hover { background: var(--bg-2); } }
+
+.dots { position: fixed; right: max(0.9rem, env(safe-area-inset-right)); top: 50%; translate: 0 -50%; z-index: 20; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dots a { display: block; width: 6px; height: 6px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 30%, transparent); transition: height 400ms var(--ease), background-color 300ms; }
+.dots a[aria-current="true"] { height: 22px; background: var(--accent); }
+.dots a::after { content: ""; position: absolute; inset: -8px; }
+.dots li { position: relative; }
 
 /* -------------------------------------------------------------- chips -- */
-.chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 4px 12px 4px 8px; border-radius: var(--sc-r-pill);
-  font-size: 0.8125rem; font-weight: 700; line-height: 1.2; white-space: nowrap;
-  background: var(--fresh-bg); color: var(--fresh-ink);
-}
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 7px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.8rem; font-weight: 720; line-height: 1.2; background: var(--fresh-bg); color: var(--fresh-ink); }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fresh-dot); }
-.chip--soon { background: var(--soon-bg); color: var(--soon-ink); }
-.chip--soon::before { background: var(--soon-dot); }
-.chip--past { background: var(--past-bg); color: var(--past-ink); }
-.chip--past::before { background: var(--past-dot); }
+.chip--soon { background: var(--soon-bg); color: var(--soon-ink); } .chip--soon::before { background: var(--soon-dot); }
+.chip--past { background: var(--past-bg); color: var(--past-ink); } .chip--past::before { background: var(--past-dot); }
+
+/* split headline: each word rises out of its own mask */
+.w { display: inline-block; overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; vertical-align: top; }
+.w > span { display: inline-block; }
 
 /* =============================================================== HERO == */
-/* Full width: the open fridge is the whole screen. Light from above, one long glass shelf. */
-.hero .sc-stage {
+.hero { grid-template-rows: auto 1fr; align-items: start;
   background:
-    radial-gradient(70vw 55vh at 50% -12%, color-mix(in oklab, var(--glow) 26%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in oklab, var(--sc-surface) 70%, var(--sc-canvas)), var(--sc-canvas) 60%, var(--deep));
-}
-/* the fridge light strip */
-.hero .sc-stage::before {
-  content: ""; position: absolute; left: 50%; top: 0; width: min(44vw, 560px); height: 4px; translate: -50% 0;
-  border-radius: 0 0 6px 6px; background: var(--hi);
-  box-shadow: 0 0 24px 4px color-mix(in oklab, var(--glow) 70%, transparent), 0 0 120px 30px color-mix(in oklab, var(--glow) 25%, transparent);
-}
-.hero__head {
-  left: var(--sc-gutter); right: var(--sc-gutter); top: clamp(5.5rem, 14vh, 9rem); bottom: auto; translate: none;
-  max-width: none; text-align: center; display: grid; justify-items: center;
-}
-.hero__head h1, .hero__head h2 { margin: 0; font-weight: 780; font-size: clamp(2.7rem, 0.8rem + 5.6vw, 6.4rem); line-height: 0.94; letter-spacing: -0.045em; max-width: 13ch; }
-.hero__head p { margin: var(--sc-5) 0 0; font-size: var(--sc-t-lg); color: var(--sc-ink-soft); max-width: 32ch; }
-.hero__cta { margin-top: var(--sc-6); }
-.hero__head--2 h2 { max-width: 15ch; }
+    radial-gradient(90vw 60% at 50% 118%, color-mix(in oklab, var(--glow) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg) 40%, var(--deep)); }
+.hero__copy { display: grid; justify-items: center; text-align: center; padding-top: clamp(0.5rem, 5svh, 4rem); }
+.hero h1 { font-size: clamp(2.9rem, 1rem + 6.2vw, 6rem); max-width: 11ch; line-height: 0.95; letter-spacing: -0.045em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero__copy p { margin-top: clamp(0.9rem, 2.4svh, 1.5rem); font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.3rem); color: var(--ink-soft); max-width: 30ch; line-height: 1.45; }
+.hero__copy .btn { margin-top: clamp(1.1rem, 3svh, 2rem); }
 
-.counter {
-  --g: clamp(0.75rem, 2.4vw, 2.5rem);
-  position: absolute; left: 0; right: 0; bottom: clamp(3.5rem, 11vh, 7rem); z-index: 2;
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(2rem, 5vh, 3rem) var(--g);
-  padding-inline: var(--sc-gutter); transform-origin: 50% 100%;
+.shelf { align-self: end; position: relative; width: min(100%, 1100px); justify-self: center; padding-bottom: clamp(1rem, 4svh, 3rem); }
+.shelf__items { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: clamp(0.5rem, 2vw, 2rem); position: relative; z-index: 2; }
+.item { display: grid; justify-items: center; align-content: end; gap: clamp(0.5rem, 1.4svh, 0.9rem); }
+.item img { width: min(100%, 150px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 18px 14px rgb(2 6 4 / .55)); }
+.shelf__glass { position: relative; height: 12px; margin-top: -6px; border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--hi) 38%, transparent), color-mix(in oklab, var(--glow) 12%, transparent));
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--hi) 60%, transparent) inset, 0 30px 60px -10px color-mix(in oklab, var(--glow) 35%, transparent); }
+.shelf__glass::after { content: ""; position: absolute; inset: 100% 6% auto; height: 40px; background: radial-gradient(50% 100% at 50% 0, rgb(2 6 4 / .55), transparent); }
+@media (max-width: 700px) {
+  .shelf__items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shelf__items .item:nth-child(n+4) { display: none; }
+  .item img { width: min(100%, 120px); }
+  .chip { font-size: 0.74rem; }
 }
-.ci { position: relative; flex: 1 1 0; min-width: 0; max-width: 10rem; display: grid; justify-items: center; padding-bottom: 16px; }
-.ci img { width: 100%; height: auto; max-width: none; transform-origin: 50% 100%; filter: drop-shadow(0 14px 14px color-mix(in oklab, var(--shade) 40%, transparent)); }
-.ci::after { /* glass, continuous across the row */
-  content: ""; position: absolute; left: calc(var(--g) / -2); right: calc(var(--g) / -2); bottom: 0; height: 12px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--glow) 40%, transparent), color-mix(in oklab, var(--fresh-dot) 12%, transparent) 40%, color-mix(in oklab, var(--deep) 60%, transparent));
-  box-shadow: 0 1px 0 color-mix(in oklab, var(--hi) 28%, transparent) inset, 0 20px 30px -12px var(--shade);
-}
-.ci:first-child::after { border-radius: 4px 0 0 4px; } .ci:last-child::after { border-radius: 0 4px 4px 0; }
-.ci .tag { margin-bottom: var(--sc-3); font-size: clamp(0.72rem, 0.6rem + 0.3vw, 0.875rem); }
-.js .ci .tag { opacity: 0; transform: translateY(10px) scale(0.9); transition: opacity 320ms var(--sc-ease-out), transform 420ms cubic-bezier(.3,1.5,.5,1); box-shadow: var(--sc-e2); }
-.js .tags-on .ci .tag { opacity: 1; transform: none; }
-.tags-on .ci:nth-child(2) .tag { transition-delay: 60ms; } .tags-on .ci:nth-child(3) .tag { transition-delay: 120ms; }
-.tags-on .ci:nth-child(4) .tag { transition-delay: 180ms; } .tags-on .ci:nth-child(5) .tag { transition-delay: 240ms; }
-.tags-on .ci:nth-child(6) .tag { transition-delay: 300ms; } .tags-on .ci:nth-child(7) .tag { transition-delay: 360ms; }
-.frost { position: absolute; left: 0; right: 0; top: -2.5rem; bottom: -1rem; width: 100%; height: calc(100% + 3.5rem); z-index: 3; cursor: crosshair; touch-action: pan-y; }
-.hint {
-  position: absolute; z-index: 4; left: 50%; bottom: clamp(1rem, 4vh, 2.25rem); translate: -50% 0;
-  font-size: var(--sc-t-sm); color: var(--sc-ink-soft); white-space: nowrap;
-  display: inline-flex; align-items: center; gap: var(--sc-2); transition: opacity 400ms var(--sc-ease-out);
-}
-.hint svg { width: 18px; height: 18px; }
-.wiped .hint, .tags-on ~ .hint { opacity: 0; }
-.hint .t-touch { display: none; }
-@media (hover: none) { .hint .t-mouse { display: none; } .hint .t-touch { display: inline; } }
+
+/* ========================================================= DEMO SCREENS == */
+.demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-inline: max(var(--gutter), calc((100vw - 1180px) / 2)); }
+.demo__copy h2 { font-size: clamp(2.2rem, 1rem + 3.6vw, 4.4rem); max-width: 11ch; }
+.demo__copy p { margin-top: 1.1rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem); line-height: 1.45; color: var(--ink-soft); max-width: 28ch; }
+.soon { display: inline-block; margin-top: 1.2rem; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.s-photo { background: radial-gradient(45vmax 45vmax at 75% 50%, color-mix(in oklab, var(--glow) 10%, transparent), transparent 70%), var(--bg); }
+.s-bill  { background: radial-gradient(45vmax 45vmax at 70% 55%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%), var(--bg-2); }
+.s-nudge { background: radial-gradient(45vmax 45vmax at 72% 50%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%), var(--bg); }
 @media (max-width: 860px) {
-  .hero__head { top: max(5rem, 11svh); }
-  .hero__head p { font-size: var(--sc-t-base); margin-top: var(--sc-4); }
-  .hero__cta { margin-top: var(--sc-5); }
-  .counter { --g: 0.75rem; bottom: max(4rem, 9svh); }
-  .ci { flex: 0 0 calc((100% - 3 * var(--g)) / 4); }
-  .ci .tag { padding: 4px 8px 4px 4px; gap: 4px; }
-  .ci .tag::before { width: 6px; height: 6px; }
+  .demo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; justify-items: center; text-align: center; gap: clamp(1rem, 3svh, 1.75rem); }
+  .demo__copy { display: grid; justify-items: center; }
+  .demo__copy h2 { font-size: clamp(2rem, 9vw, 2.8rem); max-width: 13ch; }
+  .demo__copy p { margin-top: 0.6rem; font-size: 1.02rem; }
+  .soon { margin-top: 0.7rem; }
 }
 
-/* =============================================================== PEAK == */
-.peak .sc-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: var(--sc-6); padding: 0 var(--sc-gutter); }
-.peak__left { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--sc-6); }
-.peak__caps { position: relative; height: 5.5rem; }
-.cap { position: absolute; left: 0; top: 0; max-width: 26ch; }
-.cap h2 { margin: 0; font-size: var(--sc-t-2xl); line-height: 1.02; letter-spacing: -0.03em; }
-.shelf { position: relative; padding: clamp(2.5rem, 7vh, 4.5rem) clamp(1rem, 2.4vw, 2rem) clamp(1.25rem, 3vh, 2rem); border-radius: var(--sc-r-lg); background: var(--sc-surface) url(assets/fridge-empty.webp) 50% 45% / cover no-repeat; max-width: 620px; box-shadow: var(--sc-e3), 0 0 0 8px var(--frame), 0 0 0 9px var(--frame-edge), 0 40px 120px -40px color-mix(in oklab, var(--glow) 40%, transparent); }
-.shelf__row { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 4%; padding: 0 2% 16px; }
-.shelf__row + .shelf__row { margin-top: clamp(1.75rem, 5vh, 3rem); grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 12%; }
-.shelf__row::after { /* the glass */
-  content: ""; position: absolute; left: -4%; right: -4%; bottom: 0; height: 14px; border-radius: 4px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--glow) 35%, transparent), color-mix(in oklab, var(--fresh-dot) 12%, transparent) 40%, color-mix(in oklab, var(--deep) 60%, transparent));
-  box-shadow: 0 1px 0 color-mix(in oklab, var(--hi) 25%, transparent) inset, 0 18px 30px -10px var(--shade);
-}
-.slot { position: relative; aspect-ratio: 1; }
-.slot img { width: 100%; height: auto; max-width: none; filter: drop-shadow(0 8px 8px color-mix(in oklab, var(--shade) 30%, transparent)); transition: opacity 120ms linear; }
-.finder { position: absolute; inset: 6% 2% 4%; pointer-events: none; opacity: 0; }
-.finder i { position: absolute; width: 34px; height: 34px; border: 3px solid var(--sc-ink); }
-.finder i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
-.finder i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
-.finder i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
-.finder i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
-.flash { position: absolute; inset: 0; background: var(--hi); border-radius: 20px; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
-.flyers { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
-.flyer { position: absolute; left: 0; top: 0; max-width: none; opacity: 0; transform-origin: 0 0; will-change: transform; filter: drop-shadow(0 12px 14px color-mix(in oklab, var(--shade) 35%, transparent)); }
+/* ---------------------------------------------------------- the phone -- */
+.phone { position: relative; justify-self: center; align-self: center; height: min(76svh, 700px); aspect-ratio: 9 / 19.5; border-radius: 15% / 7%; padding: 2.4%;
+  background: linear-gradient(150deg, var(--device-hi), var(--device-lo) 55%, var(--device-hi));
+  box-shadow: 0 50px 100px -30px var(--shade), inset 0 0 0 1.5px color-mix(in oklab, var(--hi) 14%, transparent), 0 0 0 1px rgb(2 6 4 / .8); }
+.phone__screen { position: relative; text-align: left; height: 100%; border-radius: 13% / 6%; overflow: hidden; container-type: inline-size; isolation: isolate; }
+.island { position: absolute; left: 50%; top: 2.4%; translate: -50% 0; width: 31%; height: 4.2%; border-radius: 99px; background: var(--shade); z-index: 9; }
+.status { position: absolute; left: 9%; right: 8%; top: 3.5%; z-index: 8; display: flex; justify-content: space-between; align-items: center; font-size: 4.2cqi; font-weight: 650; }
+.status svg { height: 3.6cqi; width: auto; }
+.status span:last-child { display: inline-flex; gap: 1.6cqi; align-items: center; }
+@media (max-width: 860px) { .phone { height: min(100%, 640px); max-width: 76vw; align-self: start; } }
 
-.phone {
-  position: relative; justify-self: center;
-  height: min(80svh, 720px); aspect-ratio: 9 / 19;
-  border-radius: 46px; padding: 12px;
-  background: linear-gradient(160deg, var(--device-hi), var(--device-lo) 60%);
-  box-shadow: var(--sc-e3), inset 0 1px 0 color-mix(in oklab, var(--hi) 14%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--hi) 5%, transparent);
-}
-.screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: var(--paper); color: var(--paper-ink); display: flex; flex-direction: column; }
-.screen__top { height: 34px; display: flex; justify-content: center; align-items: center; }
-.screen__top::before { content: ""; width: 34%; height: 22px; border-radius: 12px; background: var(--device-cam); }
-.screen__head { padding: 8px 20px 12px; }
-.screen__head h3 { margin: 0; font-size: 1.45rem; font-weight: 750; letter-spacing: -0.02em; }
-.screen__head p { margin: 2px 0 0; font-size: 0.8125rem; color: var(--paper-soft); }
-.rows { position: relative; flex: 1; padding: 0 12px; }
-.skel { position: absolute; left: 12px; right: 12px; height: var(--rowh, 58px); border-radius: 16px; background: var(--paper-well); transition: opacity 200ms linear; }
-.skel::before, .skel::after { content: ""; position: absolute; top: 50%; border-radius: 6px; background: color-mix(in oklab, var(--paper-soft) 16%, transparent); }
-.skel::before { left: 10px; width: 40px; height: 40px; translate: 0 -50%; border-radius: 12px; }
-.skel::after { left: 62px; width: 42%; height: 10px; translate: 0 -50%; }
-@media (max-width: 860px) { .skel { left: 8px; right: 8px; border-radius: 12px; } .skel::before { width: 28px; height: 28px; left: 6px; } .skel::after { left: 44px; } }
-.row {
-  position: absolute; left: 12px; right: 12px; height: var(--rowh, 58px);
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  padding: 0 8px; border-radius: 16px; background: var(--paper-card);
-  box-shadow: 0 4px 16px color-mix(in oklab, var(--shade) 5%, transparent);
-  will-change: transform, opacity;
-}
-.js .row { opacity: 0; }
-.row__img { width: 42px; height: 42px; border-radius: 12px; background: var(--paper-well); display: grid; place-items: center; }
-.row__img img { width: 40px; height: 40px; max-width: none; }
-.js .row__img img { opacity: 0; }
-.js .row.landed .row__img img { opacity: 1; }
-.row b { display: block; font-size: 0.95rem; font-weight: 700; line-height: 1.2; }
-.row small { display: block; font-size: 0.75rem; color: var(--paper-soft); }
-.js .row .chip { opacity: 0; transform: scale(0.94); transition: opacity 220ms var(--sc-ease-out), transform 220ms var(--sc-ease-out); font-size: 0.72rem; }
-.js .sorted .row .chip { opacity: 1; transform: none; }
-.screen__note { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 0.6875rem; color: var(--paper-soft); }
-
-@media (max-width: 860px) {
-  .peak .sc-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0; align-content: start; padding-top: max(4.5rem, 9svh); }
-  .peak__left { display: contents; }
-  .peak__caps { order: 1; height: 3.4rem; }
-  .cap h2 { font-size: clamp(1.6rem, 6.8vw, 2.1rem); }
-  .shelf__row + .shelf__row { margin-top: 1.1rem; }
-  .shelf { order: 2; padding: 1.4rem 0.75rem 0.8rem; max-width: none; box-shadow: var(--sc-e3), 0 0 0 5px var(--frame); }
-  .phone { order: 3; height: min(50svh, 440px); aspect-ratio: auto; width: min(84vw, 330px); border-radius: 34px; padding: 8px; align-self: start; margin-top: var(--sc-5); }
-  .screen { border-radius: 27px; }
-  .screen__top { height: 22px; } .screen__top::before { height: 14px; }
-  .screen__head { padding: 4px 16px 8px; } .screen__head h3 { font-size: 1.1rem; } .screen__head p { font-size: 0.7rem; }
-  .row { --rowh: 38px; border-radius: 12px; gap: 8px; padding: 0 8px; left: 8px; right: 8px; }
-  .row__img { width: 30px; height: 30px; border-radius: 9px; } .row__img img { width: 28px; height: 28px; }
-  .row b { font-size: 0.8rem; } .row small { display: none; }
-  .row .chip { font-size: 0.62rem; padding: 4px 8px; }
-  .screen__note { display: none; }
-  .screen__head h3::after { content: "Sample"; margin-left: 8px; font-size: 0.6rem; font-weight: 600; color: var(--paper-soft); vertical-align: middle; }
-}
-
-/* =============================================================== BILL == */
-.bill .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.bill figure { margin: 0; justify-self: end; width: min(100%, 420px); border-radius: var(--sc-r-lg); overflow: hidden; box-shadow: var(--sc-e3); }
-.bill figure img { width: 100%; height: auto; }
-.soon { color: var(--sc-accent); font-weight: 650; }
-.bill h2, .rail__lead h2, .nudge h2 { font-weight: 780; letter-spacing: -0.035em; }
-.bill h2 { margin: 0; }
-.bill .sc-body { margin-top: var(--sc-5); font-size: var(--sc-t-lg); line-height: 1.55; max-width: 34ch; }
-@media (max-width: 860px) { .bill .sc-wrap { grid-template-columns: minmax(0, 1fr); } .bill figure { justify-self: start; width: min(100%, 360px); } }
-
-/* ============================================================== NUDGE == */
-/* An iPhone lock screen. 6:59 becomes 7:00, the screen wakes, the phone buzzes, the banner lands. */
-.nudge .sc-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding: 0 var(--sc-gutter);
-  background: radial-gradient(40vmax 40vmax at 72% 50%, color-mix(in oklab, var(--sc-accent) 9%, transparent), transparent 70%); }
-.nudge__copy h2 { margin: 0; font-weight: 780; letter-spacing: -0.04em; font-size: var(--sc-t-2xl); line-height: 1.0; max-width: 12ch; }
-.nudge__copy p { margin: var(--sc-5) 0 0; font-size: var(--sc-t-lg); color: var(--sc-ink-soft); max-width: 28ch; }
-.iphone {
-  --s: 1; justify-self: center; position: relative;
-  height: min(80svh, 720px); aspect-ratio: 9 / 19.5; border-radius: 15% / 7%;
-  padding: 2.2%; background: linear-gradient(150deg, var(--device-hi), var(--device-lo) 55%, var(--device-hi));
-  box-shadow: 0 50px 100px -30px var(--shade), inset 0 0 0 1.5px color-mix(in oklab, var(--hi) 14%, transparent), 0 0 0 1px color-mix(in oklab, var(--shade) 80%, transparent);
-}
-.iphone.buzz { animation: buzz 420ms linear; }
-@keyframes buzz { 0%,100% { translate: 0 0; rotate: 0deg; } 12% { translate: -3px 0; rotate: -0.6deg; } 25% { translate: 3px 0; rotate: 0.6deg; } 37% { translate: -3px 0; rotate: -0.5deg; } 50% { translate: 3px 0; rotate: 0.5deg; } 62% { translate: -2px 0; } 75% { translate: 2px 0; } }
-.lock {
-  position: relative; height: 100%; border-radius: 13% / 6%; overflow: hidden; container-type: inline-size; color: var(--hi);
+/* photo demo: camera view, then the shelf list */
+.cam { position: absolute; inset: 0; z-index: 3; color: var(--hi);
+  background: radial-gradient(80% 40% at 50% 0, #2C463A, transparent 70%), linear-gradient(180deg, #1A2B22, #0B140F); }
+.cam__shelf { position: absolute; left: 0; right: 0; height: 1.6cqi; background: linear-gradient(180deg, rgb(244 255 246 / .45), rgb(159 211 168 / .1)); }
+.cam__shelf--a { top: 47%; } .cam__shelf--b { top: 74%; }
+.cam__ui { position: absolute; inset: 0; z-index: 3; }
+.cam__shutter { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; width: 18cqi; height: 18cqi; border-radius: 50%; border: 1.2cqi solid var(--hi); display: grid; place-items: center; }
+.cam__shutter::after { content: ""; width: 78%; height: 78%; border-radius: 50%; background: var(--hi); }
+.cam__flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 7; pointer-events: none; }
+.food { position: absolute; width: 27cqi; aspect-ratio: 1; z-index: 4; transform-origin: 50% 50%; filter: drop-shadow(0 2cqi 2cqi rgb(2 6 4 / .5)); }
+.food img { width: 100%; height: 100%; object-fit: contain; }
+.food i { position: absolute; inset: -6%; border-radius: 4cqi; opacity: 0;
   background:
-    radial-gradient(70% 45% at 20% 18%, color-mix(in oklab, var(--sc-accent) 55%, transparent), transparent 70%),
+    linear-gradient(var(--hi), var(--hi)) 0 0 / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 0 0 / 0.8cqi 5cqi,
+    linear-gradient(var(--hi), var(--hi)) 100% 0 / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 100% 0 / 0.8cqi 5cqi,
+    linear-gradient(var(--hi), var(--hi)) 0 100% / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 0 100% / 0.8cqi 5cqi,
+    linear-gradient(var(--hi), var(--hi)) 100% 100% / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 100% 100% / 0.8cqi 5cqi;
+  background-repeat: no-repeat; }
+.app { position: absolute; inset: 0; z-index: 2; background: var(--paper); color: var(--paper-ink); opacity: 0; }
+.app__head { position: absolute; left: 6cqi; right: 6cqi; top: 15%; display: flex; justify-content: space-between; align-items: baseline; }
+.app__head b { font-size: 8.6cqi; font-weight: 780; letter-spacing: -0.03em; }
+.app__head span { font-size: 3.8cqi; color: var(--paper-soft); font-weight: 600; }
+.rows { position: absolute; left: 4cqi; right: 4cqi; top: 24%; display: grid; gap: 2.2cqi; }
+.row { display: grid; grid-template-columns: 13cqi minmax(0, 1fr) auto; align-items: center; gap: 3cqi; height: 16cqi; padding: 0 3cqi; border-radius: 4.4cqi;
+  background: var(--paper-card); box-shadow: 0 0.6cqi 2cqi -0.6cqi rgb(21 26 22 / .14), inset 0 0 0 1px var(--paper-line); }
+.row__slot { width: 13cqi; height: 13cqi; }
+.row b { font-size: 4.3cqi; font-weight: 720; display: block; line-height: 1.15; }
+.row small { font-size: 3.3cqi; color: var(--paper-soft); display: block; }
+.row .chip { font-size: 3.3cqi; padding: 1cqi 2.6cqi 1cqi 2cqi; gap: 1.5cqi; }
+.row .chip::before { width: 1.8cqi; height: 1.8cqi; }
+
+/* bill demo: a printed grocery bill */
+.bill { justify-self: center; align-self: center; width: min(100%, 400px); position: relative; }
+.receipt { position: relative; text-align: left; background: var(--paper); color: var(--paper-ink); padding: 1.6rem 1.4rem 1.4rem; border-radius: 6px 6px 0 0;
+  box-shadow: 0 40px 80px -30px var(--shade);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, radial-gradient(circle 7px at 8px 100%, transparent 98%, #000) bottom / 16px 14px repeat-x;
+          mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, radial-gradient(circle 7px at 8px 100%, transparent 98%, #000) bottom / 16px 14px repeat-x; }
+.receipt header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 0.9rem; border-bottom: 1.5px dashed var(--paper-line); }
+.receipt header b { font-size: 1.05rem; font-weight: 780; letter-spacing: -0.01em; }
+.receipt header span { font-size: 0.8rem; color: var(--paper-soft); }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--paper-line); position: relative; }
+.line:last-of-type { border-bottom: 0; }
+.line b { font-weight: 700; font-size: 0.98rem; display: block; }
+.line small { font-size: 0.78rem; color: var(--paper-soft); }
+.line__end { display: grid; justify-items: end; min-width: 6.2rem; }
+.line__end > * { grid-area: 1 / 1; }
+.line__price { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 0.95rem; }
+.scanbar { position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; opacity: 0; z-index: 3;
+  background: var(--accent); box-shadow: 0 0 18px 4px color-mix(in oklab, var(--accent) 55%, transparent); }
+.receipt footer { display: flex; justify-content: space-between; padding-top: 0.9rem; border-top: 1.5px dashed var(--paper-line); font-weight: 780; }
+@media (max-width: 860px) {
+  .bill { width: min(100%, 340px); align-self: start; }
+  .receipt { padding: 1.1rem 1.1rem 1.2rem; }
+  .line { padding: 0.5rem 0; } .line b { font-size: 0.92rem; }
+}
+@media (max-width: 860px) and (max-height: 760px) { .line small { display: none; } }
+
+/* nudge demo: iPhone lock screen */
+.lock { position: absolute; inset: 0; color: var(--hi);
+  background:
+    radial-gradient(70% 45% at 20% 18%, color-mix(in oklab, var(--accent) 55%, transparent), transparent 70%),
     radial-gradient(80% 50% at 90% 60%, color-mix(in oklab, var(--glow) 45%, transparent), transparent 70%),
     radial-gradient(90% 60% at 30% 100%, var(--fresh-ink), transparent 70%),
-    linear-gradient(170deg, var(--door-c), var(--sc-canvas));
-}
-.lock__dim { position: absolute; inset: 0; background: var(--shade); opacity: 0.72; pointer-events: none; z-index: 5; transition: opacity 500ms var(--sc-ease-out); }
-.awake .lock__dim { opacity: 0; }
-.island { position: absolute; left: 50%; top: 2.6%; translate: -50% 0; width: 32%; height: 4.4%; border-radius: 99px; background: var(--shade); z-index: 6; }
-.lock__status { position: absolute; left: 9%; right: 8%; top: 3.6%; display: flex; justify-content: space-between; align-items: center; font-size: 4.2cqi; font-weight: 650; z-index: 4; }
-.lock__status svg { height: 3.6cqi; width: auto; }
-.lock__status span:last-child { display: inline-flex; gap: 1.6cqi; align-items: center; }
+    linear-gradient(170deg, #243B2D, var(--bg)); }
+.lock__dim { position: absolute; inset: 0; background: var(--shade); opacity: 0; z-index: 6; pointer-events: none; }
 .lock__date { position: absolute; top: 12%; left: 0; right: 0; text-align: center; font-size: 5.2cqi; font-weight: 600; opacity: 0.9; }
-.lock__time { position: absolute; top: 15%; left: 0; right: 0; text-align: center; font-size: 27cqi; font-weight: 640; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--hi) 92%, transparent); text-shadow: 0 2px 30px color-mix(in oklab, var(--shade) 20%, transparent); }
-.lock__stack { position: absolute; left: 4%; right: 4%; bottom: 17%; display: grid; z-index: 3; }
-.ban {
-  grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3cqi; align-items: center;
-  padding: 3.6cqi 4cqi; border-radius: 6.4cqi; color: var(--paper-ink); text-align: left;
-  background: color-mix(in oklab, var(--paper) 72%, transparent);
-  backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--shade) 40%, transparent);
-}
+.lock__time { position: absolute; top: 15%; left: 0; right: 0; text-align: center; font-size: 27cqi; font-weight: 640; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(244 255 246 / .93); }
+.stack { position: absolute; left: 4%; right: 4%; bottom: 17%; display: grid; z-index: 3; }
+.ban { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3cqi; align-items: center; text-align: left;
+  padding: 3.6cqi 4cqi; border-radius: 6.4cqi; color: var(--paper-ink);
+  background: color-mix(in oklab, var(--paper) 74%, transparent); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 10px 30px -10px rgb(2 6 4 / .4); transform-origin: 50% 100%; }
 .ban img { width: 10.5cqi; height: 10.5cqi; border-radius: 2.6cqi; }
 .ban__top { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqi; }
-.ban b { font-size: 4.1cqi; font-weight: 700; line-height: 1.25; }
-.ban time { font-size: 3.4cqi; color: color-mix(in oklab, var(--paper-ink) 55%, transparent); white-space: nowrap; }
-.ban p { margin: 0.4cqi 0 0; font-size: 4cqi; line-height: 1.3; }
-.ban--old { transform-origin: 50% 100%; }
-.ban--peek { grid-area: 1 / 1; align-self: end; height: 6cqi; margin: 0 5%; border-radius: 0 0 5cqi 5cqi; background: color-mix(in oklab, var(--paper) 45%, transparent); translate: 0 4.5cqi; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-.js .ban--new { opacity: 0; transform: translateY(-40cqi) scale(0.92); }
-.js .ban--old, .js .ban--peek { opacity: 0; }
-.js .awake .ban--old { opacity: 1; transform: translateY(0) scale(1); transition: opacity 300ms var(--sc-ease-out); }
-.js .rung .ban--new { opacity: 1; transform: none; transition: opacity 260ms var(--sc-ease-out), transform 620ms cubic-bezier(.2,1.35,.4,1); }
-.js .rung .ban--old { opacity: 0.0; transform: translateY(5cqi) scale(0.92); transition: transform 500ms var(--sc-ease-out), opacity 400ms var(--sc-ease-out); }
-.js .rung .ban--peek { opacity: 1; transition: opacity 400ms var(--sc-ease-out) 200ms; }
-.lock__foot { position: absolute; left: 10%; right: 10%; bottom: 4.5%; display: flex; justify-content: space-between; align-items: center; z-index: 3; }
-.lock__foot i { width: 12cqi; height: 12cqi; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--shade) 30%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.ban b { font-size: 4.1cqi; font-weight: 720; line-height: 1.25; }
+.ban time { font-size: 3.4cqi; color: rgb(21 26 22 / .55); white-space: nowrap; }
+.ban p { margin-top: 0.4cqi; font-size: 4cqi; line-height: 1.3; }
+.lock__foot { position: absolute; left: 10%; right: 10%; bottom: 4.5%; display: flex; justify-content: space-between; z-index: 3; }
+.lock__foot i { width: 12cqi; height: 12cqi; border-radius: 50%; display: grid; place-items: center; background: rgb(2 6 4 / .3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .lock__foot svg { width: 5.4cqi; height: 5.4cqi; }
 .lock__bar { position: absolute; left: 50%; bottom: 1.6%; translate: -50% 0; width: 36%; height: 1.2cqi; border-radius: 9px; background: var(--hi); z-index: 3; }
-@media (max-width: 860px) {
-  .nudge .sc-stage { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sc-5); padding-top: max(5rem, 10svh); text-align: center; }
-  .nudge__copy { display: grid; justify-items: center; }
-  .nudge__copy h2 { font-size: clamp(1.9rem, 8vw, 2.5rem); }
-  .nudge__copy p { font-size: var(--sc-t-base); margin-top: var(--sc-3); }
-  .iphone { height: min(60svh, 560px); }
-}
 
 /* ============================================================== CLOSE == */
-.close .sc-stage { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 var(--sc-gutter);
-  background: radial-gradient(50vmax 40vmax at 50% 100%, color-mix(in oklab, var(--glow) 18%, transparent), transparent 70%); }
-.close__inner { display: grid; justify-items: center; gap: var(--sc-5); }
-.close__inner img { width: 72px; height: 72px; border-radius: 18px; box-shadow: var(--sc-e3); }
-.close h2 { margin: 0; max-width: 14ch; }
-.close p { margin: 0; color: var(--sc-ink-soft); font-size: var(--sc-t-lg); max-width: 34ch; }
-.close .btn { min-height: 54px; padding: 0 var(--sc-7); font-size: var(--sc-t-base); }
-.foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: var(--sc-4); flex-wrap: wrap; padding: var(--sc-5) var(--sc-gutter); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
-.foot nav { display: flex; gap: var(--sc-5); }
-.foot a { text-decoration: none; } .foot a:hover { color: var(--sc-ink); }
+.close { place-items: center; text-align: center; grid-template-rows: 1fr auto;
+  background: radial-gradient(60vmax 45vmax at 50% 100%, color-mix(in oklab, var(--glow) 18%, transparent), transparent 70%), var(--bg); }
+.close__inner { display: grid; justify-items: center; gap: 1.25rem; }
+.close__inner img { width: 76px; height: 76px; border-radius: 19px; box-shadow: 0 24px 50px -16px var(--shade); }
+.close h2 { font-size: clamp(2.6rem, 1rem + 5vw, 5.4rem); max-width: 12ch; }
+.close p { color: var(--ink-soft); font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem); }
+.close .btn { min-height: 56px; padding: 0 2rem; font-size: 1.05rem; margin-top: 0.4rem; }
+.foot { width: 100%; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.875rem; color: var(--ink-soft); }
+.foot nav { display: flex; gap: 1.25rem; }
+.foot a { color: inherit; text-decoration: none; } .foot a:hover { color: var(--ink); }
+@media (max-width: 600px) { .foot { justify-content: center; } }
 
-/* ------------------------------------------------------------ motion -- */
-/* the fridge light flickers on when the page opens */
-@keyframes light-on { 0% { filter: brightness(0.15) saturate(0.5); } 9% { filter: brightness(0.9); } 13% { filter: brightness(0.3); } 22% { filter: brightness(1.06); } 30%, 100% { filter: none; } }
-@keyframes strip-on { 0% { opacity: 0; } 9% { opacity: 1; } 13% { opacity: 0.2; } 22%, 100% { opacity: 1; } }
-.js .hero .sc-stage { animation: light-on 1300ms var(--sc-ease-out) 200ms both; }
-.js .hero .sc-stage::before { animation: strip-on 1300ms linear 200ms both; }
-/* camera shutter: the shelf dips for a beat */
-.shelf { transition: transform 180ms var(--sc-ease-out); }
-.shelf.snap { transform: scale(0.985); }
-/* the item that goes off first gets one pulse once sorted */
-@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--past-dot) 55%, transparent), 0 4px 16px color-mix(in oklab, var(--shade) 5%, transparent); } 100% { box-shadow: 0 0 0 10px transparent, 0 4px 16px color-mix(in oklab, var(--shade) 5%, transparent); } }
-.sorted .row.first { animation: ring 900ms var(--sc-ease-out) 2; }
-
-@media (prefers-reduced-motion: reduce) {
-  .js .hero .sc-stage, .js .hero .sc-stage::before { animation: none; }
-  .sorted .row.first, .iphone.buzz { animation: none; }
-  .frost, .hint { display: none; }
-  .js .ci .tag { opacity: 1; transform: none; }
-  .js .ban, .js .ban--peek { transition: none !important; }
-}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .btn svg, .dots a { transition: none; } }
 </style>
 </head>
 <body>
 
-<span data-sc-progress></span>
-<div class="sc-grain" aria-hidden="true"></div>
-
 <header class="bar">
   <a class="mark" href="#top" aria-label="ShelfCare home"><img src="assets/icon.png" alt="" width="32" height="32">ShelfCare</a>
-  <a class="btn" href="#join">Get early access</a>
+  <a class="btn btn--ghost" href="#join">Early access</a>
 </header>
 
-<main id="top">
+<ol class="dots" aria-label="Sections">
+  <li><a href="#top" aria-label="Start" aria-current="true"></a></li>
+  <li><a href="#photo" aria-label="One photo"></a></li>
+  <li><a href="#bill" aria-label="Share the bill"></a></li>
+  <li><a href="#nudge" aria-label="The reminder"></a></li>
+  <li><a href="#join" aria-label="Early access"></a></li>
+</ol>
 
-  <!-- 1 · The open fridge, full width. Wipe the glass, every item gets its days. -->
-  <section class="hero" data-sc-act="pin" data-sc-span="1.5" data-sc-drift="#0C1812">
-    <div data-sc-stage>
-      <div class="sc-copy hero__head" data-sc-cue="0 0.4 0">
-        <h1 data-sc-kinetic="lines">Eat it before it goes off.</h1>
-        <p>Photograph your fridge. ShelfCare reminds you before anything spoils.</p>
-        <div class="hero__cta"><a class="btn" href="#join">Get early access</a></div>
+<main>
+  <!-- 1 · Hook -->
+  <section class="screen hero" id="top" data-scene="hero">
+    <div class="hero__copy">
+      <h1 class="split">Eat it before it <em>goes off.</em></h1>
+      <p class="fade">Photograph your fridge. ShelfCare reminds you before anything spoils.</p>
+      <a class="btn fade" href="#join">Get early access <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+    </div>
+    <div class="shelf" role="img" aria-label="A fridge shelf. Coriander goes off today, milk tomorrow, idli batter in 2 days, paneer in 3 days, tomatoes in 4 days, carrots in 12 days.">
+      <div class="shelf__items" aria-hidden="true">
+        <div class="item"><span class="chip chip--past">Today</span><img src="assets/coriander.webp" alt="" width="320" height="320"></div>
+        <div class="item"><span class="chip chip--soon">Tomorrow</span><img src="assets/milk.webp" alt="" width="320" height="320"></div>
+        <div class="item"><span class="chip chip--soon">2 days</span><img src="assets/batter.webp" alt="" width="320" height="320"></div>
+        <div class="item"><span class="chip chip--soon">3 days</span><img src="assets/paneer.webp" alt="" width="320" height="320"></div>
+        <div class="item"><span class="chip">4 days</span><img src="assets/tomato.webp" alt="" width="320" height="320"></div>
+        <div class="item"><span class="chip">12 days</span><img src="assets/carrot.webp" alt="" width="320" height="320"></div>
       </div>
-      <div class="sc-copy hero__head hero__head--2" data-sc-cue="0.46">
-        <h2 data-sc-kinetic="lines">Every item knows its days.</h2>
-      </div>
-
-      <div class="counter" id="counter" role="img" aria-label="A fridge shelf of tomatoes, coriander, eggs, milk, paneer, idli batter and carrots, each labelled with the days it has left">
-        <div class="ci"><span class="tag chip">4 days</span><img src="assets/tomato.webp" alt=""></div>
-        <div class="ci"><span class="tag chip chip--past">Today</span><img src="assets/coriander.webp" alt=""></div>
-        <div class="ci"><span class="tag chip">18 days</span><img src="assets/eggs.webp" alt=""></div>
-        <div class="ci"><span class="tag chip chip--soon">Tomorrow</span><img src="assets/milk.webp" alt=""></div>
-        <div class="ci"><span class="tag chip">3 days</span><img src="assets/paneer.webp" alt=""></div>
-        <div class="ci"><span class="tag chip chip--soon">2 days</span><img src="assets/batter.webp" alt=""></div>
-        <div class="ci"><span class="tag chip">12 days</span><img src="assets/carrot.webp" alt=""></div>
-        <canvas class="frost" id="frost" aria-hidden="true"></canvas>
-      </div>
-      <p class="hint" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14c3-4 5 2 8-2s5 2 8-2"/></svg>
-        <span class="t-mouse">Wipe the glass</span><span class="t-touch">Swipe across the glass</span>
-      </p>
+      <div class="shelf__glass" aria-hidden="true"></div>
     </div>
   </section>
 
-  <!-- 2 · One photo, every item lands in the app, sorted. -->
-  <section class="peak" id="peak" data-sc-act="pin" data-sc-span="2.8" data-sc-drift="#10211A">
-    <div data-sc-stage>
-      <div class="peak__left">
-        <div class="peak__caps">
-          <div class="cap" data-sc-cue="0.0 0.22 0"><h2>Take one photo.</h2></div>
-          <div class="cap" data-sc-cue="0.25 0.64"><h2>It reads every item.</h2></div>
-          <div class="cap" data-sc-cue="0.68"><h2>Soonest first.</h2></div>
-        </div>
-        <div class="shelf">
-          <div class="shelf__row" id="shelfRow"></div><div class="shelf__row" id="shelfRow2"></div>
-          <div class="finder" id="finder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="flash" id="flash" aria-hidden="true"></div>
-        </div>
-      </div>
-      <div class="phone" aria-label="ShelfCare app showing the shelf sorted by days left">
-        <div class="screen">
-          <div class="screen__top"></div>
-          <div class="screen__head"><h3>Your shelf</h3><p id="shelfCount">Reading photo</p></div>
+  <!-- 2 · One photo -->
+  <section class="screen demo s-photo" id="photo" data-scene="photo">
+    <div class="demo__copy">
+      <h2 class="split">Take one photo.</h2>
+      <p class="fade">It reads every item and lines them up, soonest first.</p>
+    </div>
+    <div class="phone" role="img" aria-label="ShelfCare reads a photo of a fridge shelf and lists each item with the days it has left, soonest first.">
+      <div class="phone__screen" id="photoScreen" aria-hidden="true">
+        <div class="island"></div>
+        <div class="app">
+          <div class="app__head"><b>Your shelf</b><span>6 items</span></div>
           <div class="rows" id="rows"></div>
-          <div class="screen__note">Sample shelf</div>
         </div>
+        <div class="cam">
+          <div class="cam__shelf cam__shelf--a"></div><div class="cam__shelf cam__shelf--b"></div>
+          <div class="cam__ui"><div class="cam__shutter"></div></div>
+        </div>
+        <div id="foods"></div>
+        <div class="cam__flash"></div>
       </div>
-      <div class="flyers" id="flyers" aria-hidden="true"></div>
     </div>
   </section>
 
-  <!-- 3 · The bill. -->
-  <section class="bill sc-section" data-sc-act="flow" data-sc-drift="#0E1C15">
-    <div class="sc-wrap">
-      <div class="sc-stack" data-sc-in data-sc-stagger="70">
-        <h2 class="sc-display sc-display--md">Ordered online? Share the bill.</h2>
-        <p class="sc-body">Every line lands on your shelf with its own date. No typing. <span class="soon">Coming soon.</span></p>
+  <!-- 3 · Share the bill -->
+  <section class="screen demo s-bill" id="bill" data-scene="bill">
+    <div class="demo__copy">
+      <h2 class="split">Ordered online? Share the bill.</h2>
+      <p class="fade">Every line lands on your shelf with its own date. No typing.</p>
+      <span class="soon fade">Coming soon</span>
+    </div>
+    <div class="bill" role="img" aria-label="A grocery bill. Each line gets a date: curd 2 days, paneer 3 days, tomatoes 4 days, onions 3 weeks.">
+      <div class="receipt" aria-hidden="true">
+        <div class="scanbar"></div>
+        <header><b>Your order</b><span>Delivered in 9 min</span></header>
+        <div class="line"><div><b>Curd</b><small>400 g</small></div><div class="line__end"><span class="line__price">₹45</span><span class="chip chip--soon">2 days</span></div></div>
+        <div class="line"><div><b>Paneer</b><small>200 g</small></div><div class="line__end"><span class="line__price">₹90</span><span class="chip chip--soon">3 days</span></div></div>
+        <div class="line"><div><b>Tomatoes</b><small>1 kg</small></div><div class="line__end"><span class="line__price">₹40</span><span class="chip">4 days</span></div></div>
+        <div class="line"><div><b>Onions</b><small>1 kg</small></div><div class="line__end"><span class="line__price">₹35</span><span class="chip">3 weeks</span></div></div>
+        <footer><span>Total</span><span>₹210</span></footer>
       </div>
-      <figure data-sc-reveal="up" data-sc-reveal-at="0.1 0.5">
-        <img src="assets/scene-door.webp" width="804" height="1748" alt="A grocery bill held on a green fridge door by a tomato magnet" loading="lazy" style="aspect-ratio:804/1120;object-fit:cover;object-position:50% 32%">
-      </figure>
     </div>
   </section>
 
-  <!-- 4 · The nudge, on a real lock screen. -->
-  <section class="nudge" id="nudge" data-sc-act="pin" data-sc-span="1.6" data-sc-drift="#0E1C15">
-    <div data-sc-stage>
-      <div class="nudge__copy">
-        <h2 data-sc-cue="0">One nudge, the evening before.</h2>
-        <p data-sc-cue="0">With a dish to cook it in.</p>
-      </div>
-      <div class="iphone" id="iphone" role="img" aria-label="iPhone lock screen at 7:00 PM with a ShelfCare notification: Paneer goes off tomorrow. Paneer butter masala tonight?">
-        <div class="lock" id="lock" aria-hidden="true">
+  <!-- 4 · The nudge -->
+  <section class="screen demo s-nudge" id="nudge" data-scene="nudge">
+    <div class="demo__copy">
+      <h2 class="split">One nudge, the evening before.</h2>
+      <p class="fade">With a dish to cook it in.</p>
+    </div>
+    <div class="phone" id="iphone" role="img" aria-label="iPhone lock screen at 7:00 with a ShelfCare notification: Paneer goes off tomorrow. Paneer butter masala tonight?">
+      <div class="phone__screen" aria-hidden="true">
+        <div class="lock">
           <div class="island"></div>
-          <div class="lock__status">
+          <div class="status">
             <span>Jio</span>
             <span>
               <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -441,9 +329,8 @@ p { text-wrap: pretty; }
             </span>
           </div>
           <div class="lock__date">Sunday 27 December</div>
-          <div class="lock__time" id="clock">6:58</div>
-          <div class="lock__stack">
-            <div class="ban--peek"></div>
+          <div class="lock__time" id="clock">7:00</div>
+          <div class="stack">
             <div class="ban ban--old"><img src="assets/icon.png" alt=""><div><div class="ban__top"><b>Milk goes off tomorrow</b><time>Yesterday</time></div><p>Make paal payasam?</p></div></div>
             <div class="ban ban--new"><img src="assets/icon.png" alt=""><div><div class="ban__top"><b>Paneer goes off tomorrow</b><time>now</time></div><p>Paneer butter masala tonight?</p></div></div>
           </div>
@@ -458,212 +345,197 @@ p { text-wrap: pretty; }
     </div>
   </section>
 
-  <!-- 5 · Commitment -->
-  <section id="join" class="close" data-sc-act="pin" data-sc-span="1.15" data-sc-drift="#0C1812">
-    <div data-sc-stage data-sc-spotlight>
-      <div class="close__inner">
-        <img src="assets/icon.png" alt="" width="72" height="72" data-sc-cue="0">
-        <h2 class="sc-display sc-display--lg" data-sc-cue="0" data-sc-kinetic="lines">Waste less, without trying.</h2>
-        <p data-sc-cue="0">iPhone first, Android early next year.</p>
-        <a class="btn" href="mailto:hello@shelfcare.in?subject=ShelfCare%20early%20access" data-sc-magnet="0.26" data-sc-cue="0" data-sc-rise="0">Get early access</a>
-      </div>
-      <footer class="foot">
-        <span>© 2026 ShelfCare. Made in Coimbatore.</span>
-        <nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="mailto:hello@shelfcare.in">Contact</a></nav>
-      </footer>
+  <!-- 5 · Ask -->
+  <section class="screen close" id="join" data-scene="close">
+    <div class="close__inner">
+      <img src="assets/icon.png" alt="" width="76" height="76" class="fade">
+      <h2 class="split">Waste less, without trying.</h2>
+      <p class="fade">iPhone first, Android early next year.</p>
+      <a class="btn fade" href="mailto:hello@shelfcare.in?subject=ShelfCare%20early%20access">Get early access <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
     </div>
+    <footer class="foot">
+      <span>© 2026 ShelfCare · Made in Coimbatore</span>
+      <nav><a href="privacy.html">Privacy</a><a href="mailto:hello@shelfcare.in">Contact</a></nav>
+    </footer>
   </section>
-
 </main>
 
-<script src="scrollcraft.js"></script>
-<script>ScrollCraft.mount(document.body);</script>
+<script src="assets/gsap.min.js"></script>
 <script>
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = t => 1 - Math.pow(1 - t, 3);
-  const span = (p, a, b) => clamp((p - a) / (b - a));
-  const progress = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* ---------------- HERO: a full width shelf behind fogged glass ---------------- */
-  const hero = document.querySelector('.hero');
-  const bar = document.querySelector('.bar');
-  const counter = document.getElementById('counter');
-  const cis = [...counter.querySelectorAll('.ci img')];
-  const canvas = document.getElementById('frost');
-  const ctx = canvas.getContext('2d');
-  let wiped = 0, last = null, seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const FOG = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#F4FFF6';
-
-  function paintFog(a) {
-    const w = canvas.width, h = canvas.height;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = a; ctx.fillStyle = FOG; ctx.fillRect(0, 0, w, h);
-    if (a >= 1) {
-      ctx.globalAlpha = 0.62; ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'destination-out';
-      // condensation: soft clear dots so it reads as wet glass, not paint
-      for (let i = 0; i < 260; i++) {
-        const x = rnd() * w, y = rnd() * h, r = (0.002 + rnd() * 0.006) * w;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      }
-      // fade the edges so the fog has no hard border
-      ctx.globalCompositeOperation = 'destination-in';
-      const v = ctx.createLinearGradient(0, 0, 0, h);
-      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.18, 'rgba(0,0,0,1)'); v.addColorStop(0.9, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = 1; ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
-    }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  }
-  function sizeFrost() {
-    const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
-    canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
-    seed = 7; paintFog(1);
-  }
-  function wipe(e) {
-    const r = canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left) * canvas.width / r.width, y = (e.clientY - r.top) * canvas.height / r.height;
-    const rad = Math.max(canvas.height * 0.22, canvas.width * 0.045);
-    ctx.globalCompositeOperation = 'destination-out';
-    const steps = last ? Math.ceil(Math.hypot(x - last.x, y - last.y) / (rad * 0.3)) : 1;
-    for (let i = 1; i <= steps; i++) {
-      const px = last ? last.x + (x - last.x) * i / steps : x, py = last ? last.y + (y - last.y) * i / steps : y;
-      const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
-      g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(0.6, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    last = { x, y };
-    if (++wiped > 6) document.body.classList.add('wiped');
-  }
-  canvas.addEventListener('pointermove', wipe);
-  canvas.addEventListener('pointerleave', () => last = null);
-  canvas.addEventListener('pointerdown', e => { last = null; wipe(e); });
-  addEventListener('resize', () => { sizeFrost(); layoutPeak(); });
-
-  let t = 0;
-  function heroFrame() {
-    const p = reduce ? 1 : progress(hero);
-    const push = ease(span(p, 0, 1));
-    if (!reduce) {
-      const clear = span(p, 0.04, 0.3);
-      canvas.style.opacity = (1 - clear).toFixed(3);
-      canvas.style.pointerEvents = clear > 0.9 ? 'none' : '';
-      counter.style.transform = `translateY(${-9 * push}vh) scale(${1 + 0.07 * push})`;
-      // the glass slowly fogs back over where you wiped
-      if (clear < 0.9 && (t++ % 4 === 0)) paintFog(0.01);
-    }
-    counter.classList.toggle('tags-on', reduce || p > 0.2);
-    bar.classList.toggle('solid', hero.getBoundingClientRect().bottom < innerHeight * 0.5);
-  }
-
-  /* ---------------- PEAK: one photo, items fly into the phone, then sort ---------------- */
-  const peak = document.getElementById('peak');
-  const stage = peak.querySelector('[data-sc-stage]');
-  const shelfRow = document.getElementById('shelfRow'), shelfRow2 = document.getElementById('shelfRow2');
-  const rowsEl = document.getElementById('rows');
-  const flyersEl = document.getElementById('flyers');
-  const finder = document.getElementById('finder');
-  const flash = document.getElementById('flash');
-  const count = document.getElementById('shelfCount');
-  const shelfEl = peak.querySelector('.shelf');
-  // sample shelf, captured left to right
-  const SHELF = [
-    { key: 'milk',      name: 'Milk',        meta: '500 ml',  days: 1 },
-    { key: 'coriander', name: 'Coriander',   meta: '1 bunch', days: 0 },
-    { key: 'paneer',    name: 'Paneer',      meta: '200 g',   days: 3 },
-    { key: 'eggs',      name: 'Eggs',        meta: '6 eggs',       days: 18 },
-    { key: 'tomato',    name: 'Tomato',      meta: '500 g',   days: 4 },
-    { key: 'batter',    name: 'Idli batter', meta: '1 kg',    days: 2 },
-    { key: 'carrot',    name: 'Carrot',      meta: '250 g',   days: 12 },
+  /* photo demo data: where each item sits in the camera view, and its row */
+  const FOODS = [
+    { k: "paneer",    name: "Paneer",      meta: "200 g",    chip: "3 days",   c: "soon", x: 8,  y: 23 },
+    { k: "coriander", name: "Coriander",   meta: "1 bunch",  chip: "Today",    c: "past", x: 38, y: 21 },
+    { k: "tomato",    name: "Tomatoes",    meta: "6",        chip: "4 days",   c: "",     x: 66, y: 24 },
+    { k: "milk",      name: "Milk",        meta: "500 ml",   chip: "Tomorrow", c: "soon", x: 10, y: 50 },
+    { k: "batter",    name: "Idli batter", meta: "1 kg",     chip: "2 days",   c: "soon", x: 40, y: 51 },
+    { k: "carrot",    name: "Carrots",     meta: "500 g",    chip: "12 days",  c: "",     x: 67, y: 50 },
   ];
-  const label = d => d <= 0 ? ['Today', 'chip--past'] : d === 1 ? ['Tomorrow', 'chip--soon'] : d <= 2 ? [d + ' days', 'chip--soon'] : [d + ' days', ''];
-  const order = SHELF.map((_, i) => i).sort((a, b) => SHELF[a].days - SHELF[b].days);
-  const rank = []; order.forEach((idx, r) => rank[idx] = r);
-
-  const slots = [], rows = [], flyers = [], skels = [];
-  SHELF.forEach((it, i) => {
-    const s = document.createElement('div'); s.className = 'slot';
-    s.innerHTML = `<img src="assets/${it.key}.webp" alt="${it.name}">`; (i < 4 ? shelfRow : shelfRow2).appendChild(s); slots.push(s);
-    const [txt, cls] = label(it.days);
-    const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = `<div class="row__img"><img src="assets/${it.key}.webp" alt=""></div><div><b>${it.name}</b><small>${it.meta}</small></div><span class="chip ${cls}">${txt}</span>`;
-    const sk = document.createElement('div'); sk.className = 'skel'; sk.setAttribute('aria-hidden', 'true'); rowsEl.appendChild(sk); skels.push(sk);
-    if (i === order[0]) r.classList.add('first');
-    rowsEl.appendChild(r); rows.push(r);
-    const f = document.createElement('img'); f.className = 'flyer'; f.src = `assets/${it.key}.webp`; f.alt = '';
-    flyersEl.appendChild(f); flyers.push(f);
+  const ORDER = ["coriander", "milk", "batter", "paneer", "tomato", "carrot"];
+  const foods = $("#foods"), rows = $("#rows");
+  FOODS.forEach(f => {
+    const d = document.createElement("div");
+    d.className = "food"; d.dataset.k = f.k;
+    d.style.left = f.x + "%"; d.style.top = f.y + "%";
+    d.innerHTML = `<img src="assets/${f.k}.webp" alt=""><i></i>`;
+    foods.appendChild(d);
+  });
+  ORDER.forEach(k => {
+    const f = FOODS.find(x => x.k === k);
+    const r = document.createElement("div");
+    r.className = "row"; r.dataset.k = k;
+    r.innerHTML = `<div class="row__slot"></div><div><b>${f.name}</b><small>${f.meta}</small></div><span class="chip ${f.c ? "chip--" + f.c : ""}">${f.chip}</span>`;
+    rows.appendChild(r);
   });
 
-  let rowH = 58, gap = 8, geo = [];
-  function layoutPeak() {
-    rowH = parseFloat(getComputedStyle(rows[0]).height) || 58; gap = rowH > 50 ? 8 : 6;
-    rows.forEach((r, i) => { r.style.top = (i * (rowH + gap)) + 'px'; skels[i].style.top = r.style.top; });
-    const sr = stage.getBoundingClientRect();
-    geo = SHELF.map((_, i) => {
-      const a = slots[i].getBoundingClientRect();
-      const thumb = rows[i].querySelector('.row__img img');
-      const prev = rows[i].style.transform; rows[i].style.transform = 'none';
-      const b = thumb.getBoundingClientRect(); rows[i].style.transform = prev;
-      return { x0: a.left - sr.left, y0: a.top - sr.top, w0: a.width, x1: b.left - sr.left, y1: b.top - sr.top, w1: b.width };
+  /* split headlines into masked words */
+  $$(".split").forEach(h => {
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(" ")); return; }
+          const w = document.createElement("span"); w.className = "w";
+          const i = document.createElement("span"); i.textContent = t; w.appendChild(i); frag.appendChild(w);
+        });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1) walk(c);
     });
+    walk(h);
+  });
+
+  /* dots follow the visible screen */
+  const dots = $$(".dots a");
+  const screens = $$(".screen");
+
+  if (reduce || !window.gsap) {
+    // final states, nothing moves
+    $$(".line__price").forEach(p => p.style.visibility = "hidden");
+    $(".cam").style.display = "none"; foods.style.display = "none"; $(".app").style.opacity = 1;
+    $$(".row__slot").forEach(s => { const k = s.parentNode.dataset.k; s.innerHTML = `<img src="assets/${k}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`; });
+    $(".ban--old").style.opacity = 0;
   }
 
-  function peakFrame() {
-    const p = reduce ? 1 : progress(peak);
-    finder.style.opacity = (span(p, 0.02, 0.08) * (1 - span(p, 0.2, 0.26))).toFixed(3);
-    const fl = span(p, 0.15, 0.17) * (1 - span(p, 0.17, 0.23));
-    flash.style.opacity = (fl * 0.85).toFixed(3);
-    shelfEl.classList.toggle('snap', fl > 0.3);
-    let landed = 0;
-    SHELF.forEach((_, i) => {
-      const a = 0.19 + i * 0.06, k = span(p, a, a + 0.12), e = ease(k), g = geo[i];
-      const flying = k > 0 && k < 1;
-      slots[i].firstChild.style.opacity = k <= 0 ? 1 : k >= 1 ? 0.22 : 0;
-      if (skels[i]) skels[i].style.opacity = rows[i].style.opacity > 0.5 ? 0 : 1;
-      if (g) {
-        const s = 1 + (g.w1 / g.w0 - 1) * e;
-        const x = g.x0 + (g.x1 - g.x0) * e, y = g.y0 + (g.y1 - g.y0) * e - Math.sin(Math.PI * e) * 60;
-        flyers[i].style.width = g.w0 + 'px';
-        flyers[i].style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-      }
-      flyers[i].style.opacity = flying ? 1 : 0;
-      const rowIn = span(p, a + 0.02, a + 0.08);
-      rows[i].style.opacity = rowIn.toFixed(3);
-      rows[i].classList.toggle('landed', k >= 1);
-      if (k >= 1) landed++;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) { scenes[e.target.dataset.scene]?.leave?.(); return; }
+    const i = screens.indexOf(e.target);
+    dots.forEach((d, j) => d.setAttribute("aria-current", i === j));
+    scenes[e.target.dataset.scene]?.enter?.();
+  }), { threshold: 0.6 });
+
+  const scenes = {};
+  if (!reduce && window.gsap) {
+    const E = "expo.out";
+    const intro = (sec, tl, at = 0) => {
+      tl.fromTo($$(".split .w > span", sec), { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: E, stagger: 0.06 }, at)
+        .fromTo($$(".fade", sec), { y: 18, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.8, ease: E, stagger: 0.08 }, at + 0.25);
+      return tl;
+    };
+    const make = (name, build) => {
+      const sec = $(`[data-scene="${name}"]`);
+      let tl = null;
+      scenes[name] = {
+        enter() { if (tl) tl.kill(); tl = build(sec); },
+        leave() { if (tl) { tl.progress(1).kill(); tl = null; } }
+      };
+      gsap.set($$(".split .w > span", sec), { yPercent: 110 });
+      gsap.set($$(".fade", sec), { opacity: 0 });
+    };
+
+    /* 1 · items drop onto the shelf, then their days pop up */
+    make("hero", sec => {
+      const items = $$(".item", sec);
+      const tl = gsap.timeline();
+      intro(sec, tl, 0.1);
+      tl.from($(".shelf__glass", sec), { scaleX: 0, opacity: 0, duration: 1.1, ease: E }, 0.2)
+        .from(items.map(i => $("img", i)), { y: -innerHeight * 0.45, rotation: () => gsap.utils.random(-25, 25), opacity: 0, duration: 1, ease: "bounce.out", stagger: { each: 0.09, from: "random" } }, 0.45)
+        .from(items.map(i => $(".chip", i)), { y: 14, scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2.4)", stagger: 0.08 }, 1.5)
+        .to($(".chip--past", sec), { scale: 1.12, duration: 0.35, ease: "power2.out", yoyo: true, repeat: 3 }, 2.4);
+      return tl;
     });
-    const so = ease(span(p, 0.72, 0.86));
-    rows.forEach((r, i) => { r.style.transform = `translateY(${(rank[i] - i) * (rowH + gap) * so}px)`; });
-    peak.classList.toggle('sorted', so > 0.98);
-    count.textContent = landed === 0 ? 'Reading photo' : so > 0.98 ? `${landed} items, soonest first` : `${landed} of ${SHELF.length} items read`;
+
+    /* 2 · camera reads each item, shutter, items fly into a sorted list. Loops. */
+    make("photo", sec => {
+      const screen = $("#photoScreen", sec);
+      const fs = $$(".food", sec), rs = $$(".row", sec);
+      gsap.set(fs, { clearProps: "transform,opacity" });
+      gsap.set($(".cam", sec), { opacity: 1 }); gsap.set($(".app", sec), { opacity: 0 });
+      gsap.set(rs, { opacity: 0, clearProps: "transform" }); gsap.set($$("i", sec), { opacity: 0, scale: 1.3 });
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.4, onRepeat() { gsap.set(fs, { clearProps: "transform" }); } });
+      const flyTo = () => {
+        const base = screen.getBoundingClientRect();
+        fs.forEach(f => {
+          gsap.set(f, { clearProps: "transform" });
+          const a = f.getBoundingClientRect();
+          const s = $(`.row[data-k="${f.dataset.k}"] .row__slot`, sec).getBoundingClientRect();
+          f._to = { x: (s.left + s.width / 2) - (a.left + a.width / 2), y: (s.top + s.height / 2) - (a.top + a.height / 2), scale: s.width / a.width };
+        });
+      };
+      tl.set(sec, {}, 0);
+      if (!sec._seen) { intro(sec, tl, 0); sec._seen = true; }
+      tl.set($(".cam", sec), { opacity: 1 }, 0).set($(".app", sec), { opacity: 0 }, 0).set(rs, { opacity: 0 }, 0)
+        .fromTo(fs, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: E, stagger: 0.05 }, 0.2)
+        .to($$(".food i", sec), { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.16 }, 0.9)
+        .to($(".cam__shutter", sec), { scale: 0.86, duration: 0.12, yoyo: true, repeat: 1 }, 2.05)
+        .fromTo($(".cam__flash", sec), { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, 2.15)
+        .set($$(".food i", sec), { opacity: 0 }, 2.15)
+        .to($(".cam", sec), { opacity: 0, duration: 0.5, ease: "power2.out" }, 2.4)
+        .to($(".app", sec), { opacity: 1, duration: 0.4 }, 2.4)
+        .call(flyTo, null, 2.4)
+        .to(fs, { x: (i, t) => t._to.x, y: (i, t) => t._to.y, scale: (i, t) => t._to.scale, duration: 0.9, ease: "power3.inOut",
+                  stagger: i => ORDER.indexOf(fs[i].dataset.k) * 0.08 }, 2.45)
+        .fromTo(rs, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.08, immediateRender: false }, 2.9)
+        .fromTo($$(".row .chip", sec), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.4)", stagger: 0.08 }, 3.3)
+        .to(fs.concat(rs), { opacity: 0, duration: 0.4 }, "+=2.6");
+      return tl;
+    });
+
+    /* 3 · a scan line runs down the bill; each price turns into a date. Loops. */
+    make("bill", sec => {
+      const lines = $$(".line", sec), bar = $(".scanbar", sec), rec = $(".receipt", sec);
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2 });
+      if (!sec._seen) { intro(sec, tl, 0); sec._seen = true; }
+      gsap.set($$(".line .chip", sec), { opacity: 0, scale: 0.6 }); gsap.set($$(".line__price", sec), { opacity: 1, y: 0 });
+      tl.fromTo(rec, { clipPath: "inset(0 0 100% 0)", y: 30 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 1.1, ease: "power3.out" }, 0.2)
+        .set(bar, { opacity: 1, top: 0 }, 1.4);
+      lines.forEach((l, i) => {
+        const t = 1.5 + i * 0.42;
+        tl.to(bar, { top: l.offsetTop + l.offsetHeight / 2, duration: 0.34, ease: "power1.inOut" }, t - 0.34)
+          .to($(".line__price", l), { opacity: 0, y: -10, duration: 0.25 }, t)
+          .fromTo($(".chip", l), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.4)" }, t + 0.08);
+      });
+      tl.to(bar, { opacity: 0, duration: 0.3 }, 1.5 + lines.length * 0.42)
+        .to(rec, { y: 24, opacity: 0, duration: 0.5, ease: "power2.in" }, "+=2.8")
+        .set($$(".line__price", sec), { opacity: 1, y: 0 }).set($$(".line .chip", sec), { opacity: 0 }).set(rec, { opacity: 1 });
+      return tl;
+    });
+
+    /* 4 · 6:59 becomes 7:00, the screen wakes, the phone buzzes, the banner lands */
+    make("nudge", sec => {
+      const clock = $("#clock"), phone = $("#iphone");
+      const tl = gsap.timeline();
+      intro(sec, tl, 0);
+      tl.set($(".lock__dim", sec), { opacity: 0.75 }, 0).set($(".ban--new", sec), { opacity: 0, y: "-160%", scale: 0.92 }, 0)
+        .set($(".ban--old", sec), { opacity: 0, y: 0, scale: 1 }, 0)
+        .call(() => clock.textContent = "6:59", null, 0)
+        .call(() => clock.textContent = "7:00", null, 1.0)
+        .to($(".lock__dim", sec), { opacity: 0, duration: 0.5, ease: "power2.out" }, 1.1)
+        .to($(".ban--old", sec), { opacity: 1, duration: 0.3 }, 1.2)
+        .to(phone, { keyframes: { x: [0, -4, 4, -4, 4, -3, 3, 0], rotation: [0, -0.7, 0.7, -0.6, 0.6, -0.3, 0.3, 0] }, duration: 0.45, ease: "none" }, 1.5)
+        .to($(".ban--new", sec), { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.6)" }, 1.55)
+        .to($(".ban--old", sec), { y: "9%", scale: 0.93, opacity: 0.55, duration: 0.5, ease: E }, 1.6);
+      return tl;
+    });
+
+    make("close", sec => intro(sec, gsap.timeline(), 0));
   }
-
-
-
-  /* ---------------- NUDGE: 6:58, 6:59, 7:00, the phone wakes and buzzes ---------------- */
-  const nudge = document.getElementById('nudge');
-  const iphone = document.getElementById('iphone');
-  const clock = document.getElementById('clock');
-  let rung = false;
-  function nudgeFrame() {
-    const p = reduce ? 1 : progress(nudge);
-    const r = nudge.getBoundingClientRect();
-    const seen = reduce || (r.top < innerHeight * 0.35 && r.bottom > 0);
-    clock.textContent = p > 0.3 ? '7:00' : p > 0.12 ? '6:59' : '6:58';
-    iphone.classList.toggle('awake', reduce || p > 0.3);
-    const ring = reduce || (seen && p > 0.3);
-    if (ring && !rung) { rung = true; iphone.classList.add('rung'); if (!reduce) { iphone.classList.remove('buzz'); void iphone.offsetWidth; iphone.classList.add('buzz'); } }
-    if (!ring && rung && p < 0.2) { rung = false; iphone.classList.remove('rung'); }
-  }
-
-  function frame() { heroFrame(); peakFrame(); nudgeFrame(); requestAnimationFrame(frame); }
-  const start = () => { sizeFrost(); layoutPeak(); requestAnimationFrame(frame); };
-  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+  screens.forEach(s => io.observe(s));
 })();
 </script>
 </body>
