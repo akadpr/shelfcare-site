@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShelfCare: eat it before it goes off</title>
 <meta name="description" content="Snap a photo of your fridge shelf. ShelfCare reads every item and reminds you the evening before it spoils. Made for Indian kitchens.">
-<meta name="theme-color" content="#0C1812">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <meta property="og:title" content="ShelfCare">
@@ -17,229 +17,239 @@
 @font-face { font-family: "Urbanist"; src: url("fonts/Urbanist.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --bg: #0C1812; --bg-2: #12221A; --deep: #071009;
-  --ink: #EEF3EC; --ink-soft: #A9BEAB;
-  --accent: #EBA544; --accent-hi: #F3B65E; --accent-ink: #1C1307;
-  --glow: #9FD3A8; --hi: #F4FFF6; --shade: #020604;
-  --line: color-mix(in oklab, var(--ink) 14%, transparent);
-  --fresh-bg: #E3EEDF; --fresh-ink: #3B6342; --fresh-dot: #4F7A55;
-  --soon-bg:  #FBEFD9; --soon-ink:  #8A5300; --soon-dot:  #D98E1F;
-  --past-bg:  #FBE3E2; --past-ink:  #B02A26; --past-dot:  #D9534F;
-  --paper: #F6F8F3; --paper-card: #FDFEFB; --paper-ink: #151A16; --paper-soft: #5D6760; --paper-line: #E4E9E2;
-  --device-hi: #2A3A30; --device-lo: #111A14;
+  --white: #FFFFFF; --mist: #F5F5F7; --night: #000000; --night-2: #101012;
+  --ink: #1D1D1F; --ink-soft: #6E6E73; --ink-night: #F5F5F7; --ink-night-soft: #A1A1A6;
+  --link: #0066CC; --link-night: #2997FF;
+  --warm-a: #F2A22C; --warm-b: #E8523F; --leaf: #2E7D4F;
+  --fresh-bg: #E3F1E6; --fresh-ink: #22663D; --fresh-dot: #34A45C;
+  --soon-bg:  #FFF0D9; --soon-ink:  #8A5300; --soon-dot:  #F2A22C;
+  --past-bg:  #FFE4E1; --past-ink:  #B42318; --past-dot:  #E8523F;
+  --paper: #F7F7F8; --paper-card: #FFFFFF; --paper-line: #E8E8ED;
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --ease: cubic-bezier(.16, 1, .3, 1);
-  --vh: 100svh;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Urbanist", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-snap-type: y mandatory; scrollbar-color: #2C4033 var(--bg); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Urbanist", system-ui, sans-serif; font-weight: 450; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-::selection { background: var(--accent); color: var(--accent-ink); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-h1, h2 { margin: 0; font-weight: 780; letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; }
+html { scroll-snap-type: y mandatory; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--ink); font-family: var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: #CDE3FF; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 6px; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 img { display: block; }
 
-/* every section is exactly one screen */
 .screen {
-  position: relative; height: var(--vh); min-height: 34rem; overflow: hidden;
+  position: relative; height: 100svh; min-height: 34rem; overflow: hidden;
   scroll-snap-align: start; scroll-snap-stop: always;
-  display: grid; padding: calc(4.5rem + env(safe-area-inset-top)) var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
+  display: grid; padding: calc(4.25rem + env(safe-area-inset-top)) var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
 }
+
+/* warm gradient words */
+.grad .w > span, .grad:not(.split) { background: linear-gradient(100deg, var(--warm-a), var(--warm-b) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.split .w { display: inline-block; overflow: clip; padding-bottom: 0.1em; margin-bottom: -0.1em; vertical-align: top; }
+.split .w > span { display: inline-block; }
 
 /* ------------------------------------------------------------ chrome -- */
 .bar { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
-  padding: calc(0.9rem + env(safe-area-inset-top)) var(--gutter) 0.9rem; pointer-events: none; }
-.bar > * { pointer-events: auto; }
-.mark { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink); text-decoration: none; font-weight: 720; font-size: 1.125rem; letter-spacing: -0.01em; }
-.mark img { width: 32px; height: 32px; border-radius: 9px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0 1.5rem; border-radius: 999px;
-  background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 720; font-size: 1rem; text-decoration: none; white-space: nowrap;
-  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--accent) 70%, transparent), inset 0 1px 0 color-mix(in oklab, var(--hi) 40%, transparent);
-  transition: background-color 200ms var(--ease), transform 160ms var(--ease); }
+  padding: calc(0.55rem + env(safe-area-inset-top)) var(--gutter) 0.55rem;
+  background: rgb(255 255 255 / .72); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .06); transition: background-color 400ms var(--ease), color 400ms var(--ease), box-shadow 400ms; }
+.bar.is-night { background: rgb(22 22 23 / .72); color: var(--ink-night); box-shadow: 0 1px 0 rgb(255 255 255 / .06); }
+.mark { display: inline-flex; align-items: center; gap: 0.55rem; color: inherit; text-decoration: none; font-weight: 650; font-size: 1.05rem; letter-spacing: -0.015em; }
+.mark img { width: 28px; height: 28px; border-radius: 7px; }
+.pill { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.95rem; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.bar.is-night .pill { background: #fff; color: var(--ink); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.6rem; border-radius: 999px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 600; font-size: 1.05rem; text-decoration: none; white-space: nowrap;
+  transition: transform 160ms var(--ease), background-color 200ms; }
 .btn:active { transform: scale(0.97); }
-.btn svg { width: 18px; height: 18px; transition: transform 300ms var(--ease); }
-@media (hover: hover) { .btn:hover { background: var(--accent-hi); } .btn:hover svg { transform: translateX(3px); } }
-.btn--ghost { min-height: 40px; padding: 0 1.1rem; font-size: 0.9rem; background: color-mix(in oklab, var(--bg) 60%, transparent); color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-@media (hover: hover) { .btn--ghost:hover { background: var(--bg-2); } }
+@media (hover: hover) { .btn:hover { background: #3A3A3C; } }
+.more { color: var(--link); text-decoration: none; font-size: 1.05rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.2rem; min-height: 50px; }
+.more::after { content: "›"; font-size: 1.35em; line-height: 1; translate: 0 -0.04em; transition: translate 300ms var(--ease); }
+@media (hover: hover) { .more:hover { text-decoration: underline; } .more:hover::after { translate: 3px -0.04em; } }
+.ctas { display: flex; gap: 1.4rem; align-items: center; justify-content: center; flex-wrap: wrap; }
 
 .dots { position: fixed; right: max(0.9rem, env(safe-area-inset-right)); top: 50%; translate: 0 -50%; z-index: 20; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.dots a { display: block; width: 6px; height: 6px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 30%, transparent); transition: height 400ms var(--ease), background-color 300ms; }
-.dots a[aria-current="true"] { height: 22px; background: var(--accent); }
-.dots a::after { content: ""; position: absolute; inset: -8px; }
-.dots li { position: relative; }
+.dots a { display: block; width: 6px; height: 6px; border-radius: 99px; background: rgb(29 29 31 / .22); transition: height 400ms var(--ease), background-color 300ms; }
+.dots a[aria-current="true"] { height: 22px; background: var(--ink); }
+.dots.is-night a { background: rgb(255 255 255 / .3); } .dots.is-night a[aria-current="true"] { background: #fff; }
+.dots li { position: relative; } .dots a::after { content: ""; position: absolute; inset: -8px; }
 
 /* -------------------------------------------------------------- chips -- */
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 7px; border-radius: 999px; white-space: nowrap;
-  font-size: 0.8rem; font-weight: 720; line-height: 1.2; background: var(--fresh-bg); color: var(--fresh-ink); }
+  font-size: 0.8rem; font-weight: 650; line-height: 1.2; background: var(--fresh-bg); color: var(--fresh-ink); }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fresh-dot); }
 .chip--soon { background: var(--soon-bg); color: var(--soon-ink); } .chip--soon::before { background: var(--soon-dot); }
 .chip--past { background: var(--past-bg); color: var(--past-ink); } .chip--past::before { background: var(--past-dot); }
 
-/* split headline: each word rises out of its own mask */
-.w { display: inline-block; overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; vertical-align: top; }
-.w > span { display: inline-block; }
+/* ---------------------------------------------- the glossy iPhone -- */
+.phone { position: relative; container-type: inline-size; aspect-ratio: 9 / 19.5; border-radius: 16.5% / 7.6%; padding: 1.3%;
+  background: linear-gradient(135deg, #F4F4F6 0%, #A7A9AE 14%, #E9EAEC 30%, #8E9095 52%, #DCDDE0 72%, #9C9EA3 88%, #EDEDEF 100%);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .7), inset 0 0 6px rgb(0 0 0 / .25),
+              0 80px 120px -50px rgb(0 0 0 / .45), 0 30px 50px -30px rgb(0 0 0 / .3); }
+.phone::before, .phone::after { content: ""; position: absolute; width: 1.1%; border-radius: 2px; background: linear-gradient(90deg, #8E9095, #E9EAEC, #8E9095); }
+.phone::before { right: -0.9%; top: 25%; height: 11%; }
+.phone::after { left: -0.9%; top: 19%; height: 6%; box-shadow: 0 260% 0 #A7A9AE, 0 470% 0 #A7A9AE; }
+.phone__screen { position: relative; height: 100%; border: 3.2cqi solid #050505; border-radius: 15.6% / 7.1%; overflow: hidden; isolation: isolate; text-align: left; background: #000; }
+.phone__glass { position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  background: linear-gradient(118deg, rgb(255 255 255 / .22) 0%, rgb(255 255 255 / .06) 26%, transparent 27%, transparent 100%); }
+.phone__in { position: absolute; inset: 0; container-type: inline-size; }
+.island { position: absolute; left: 50%; top: 2.2%; translate: -50% 0; width: 32%; height: 4.4%; border-radius: 99px; background: #000; z-index: 25; }
+.status { position: absolute; left: 9%; right: 8%; top: 3.3%; z-index: 24; display: flex; justify-content: space-between; align-items: center; font-size: 4.3cqi; font-weight: 600; }
+.status svg { height: 3.6cqi; width: auto; }
+.status span:last-child { display: inline-flex; gap: 1.6cqi; align-items: center; }
+
+/* app UI inside the phone */
+.app { position: absolute; inset: 0; background: var(--paper); color: var(--ink); }
+.app__head { position: absolute; left: 6cqi; right: 6cqi; top: 13%; display: flex; justify-content: space-between; align-items: baseline; }
+.app__head b { font-size: 8.6cqi; font-weight: 700; letter-spacing: -0.03em; }
+.app__head span { font-size: 3.8cqi; color: var(--ink-soft); font-weight: 500; }
+.rows { position: absolute; left: 4cqi; right: 4cqi; top: 21%; display: grid; gap: 2.2cqi; }
+.row { display: grid; grid-template-columns: 13cqi minmax(0, 1fr) auto; align-items: center; gap: 3cqi; height: 16cqi; padding: 0 3cqi; border-radius: 4.4cqi;
+  background: var(--paper-card); box-shadow: 0 0.6cqi 2.4cqi -0.6cqi rgb(0 0 0 / .1), inset 0 0 0 1px var(--paper-line); }
+.row__slot { width: 13cqi; height: 13cqi; }
+.row__slot img { width: 100%; height: 100%; object-fit: contain; }
+.row b { font-size: 4.3cqi; font-weight: 650; display: block; line-height: 1.15; }
+.row small { font-size: 3.3cqi; color: var(--ink-soft); display: block; }
+.row .chip { font-size: 3.3cqi; padding: 1cqi 2.6cqi 1cqi 2cqi; gap: 1.5cqi; }
+.row .chip::before { width: 1.8cqi; height: 1.8cqi; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 11%; background: rgb(255 255 255 / .85); box-shadow: 0 -1px 0 var(--paper-line); display: flex; justify-content: space-around; padding-top: 2.4cqi; }
+.tabbar i { width: 6cqi; height: 6cqi; border-radius: 1.8cqi; background: #C7C7CC; } .tabbar i:first-child { background: var(--leaf); }
+.fab { position: absolute; right: 6cqi; bottom: 14%; width: 15cqi; height: 15cqi; border-radius: 50%; background: var(--ink); display: grid; place-items: center; box-shadow: 0 2cqi 5cqi rgb(0 0 0 / .25); }
+.fab svg { width: 6.5cqi; height: 6.5cqi; color: #fff; }
 
 /* =============================================================== HERO == */
-.hero { grid-template-rows: auto 1fr; align-items: start;
-  background:
-    radial-gradient(90vw 60% at 50% 118%, color-mix(in oklab, var(--glow) 22%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--bg) 40%, var(--deep)); }
-.hero__copy { display: grid; justify-items: center; text-align: center; padding-top: clamp(0.5rem, 5svh, 4rem); }
-.hero h1 { font-size: clamp(2.9rem, 1rem + 6.2vw, 6rem); max-width: 11ch; line-height: 0.95; letter-spacing: -0.045em; }
-.hero h1 em { font-style: normal; color: var(--accent); }
-.hero__copy p { margin-top: clamp(0.9rem, 2.4svh, 1.5rem); font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.3rem); color: var(--ink-soft); max-width: 30ch; line-height: 1.45; }
-.hero__copy .btn { margin-top: clamp(1.1rem, 3svh, 2rem); }
-
-.shelf { align-self: end; position: relative; width: min(100%, 1100px); justify-self: center; padding-bottom: clamp(1rem, 4svh, 3rem); }
-.shelf__items { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: clamp(0.5rem, 2vw, 2rem); position: relative; z-index: 2; }
-.item { display: grid; justify-items: center; align-content: end; gap: clamp(0.5rem, 1.4svh, 0.9rem); }
-.item img { width: min(100%, 150px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 18px 14px rgb(2 6 4 / .55)); }
-.shelf__glass { position: relative; height: 12px; margin-top: -6px; border-radius: 4px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--hi) 38%, transparent), color-mix(in oklab, var(--glow) 12%, transparent));
-  box-shadow: 0 1px 0 color-mix(in oklab, var(--hi) 60%, transparent) inset, 0 30px 60px -10px color-mix(in oklab, var(--glow) 35%, transparent); }
-.shelf__glass::after { content: ""; position: absolute; inset: 100% 6% auto; height: 40px; background: radial-gradient(50% 100% at 50% 0, rgb(2 6 4 / .55), transparent); }
-@media (max-width: 700px) {
-  .shelf__items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .shelf__items .item:nth-child(n+4) { display: none; }
-  .item img { width: min(100%, 120px); }
-  .chip { font-size: 0.74rem; }
+.hero { grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: clamp(1.25rem, 4svh, 2.75rem);
+  background: radial-gradient(60vmax 40vmax at 50% 105%, rgb(242 162 44 / .16), transparent 70%), linear-gradient(180deg, var(--white), var(--mist)); }
+.hero__copy { display: grid; justify-items: center; text-align: center; padding-top: clamp(0.5rem, 4svh, 3rem); }
+.hero h1 { font-size: clamp(2.8rem, 1rem + 5.6vw, 5.75rem); max-width: 12ch; }
+.hero__copy p { margin-top: clamp(0.75rem, 2svh, 1.25rem); font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.45rem); color: var(--ink-soft); max-width: 32ch; line-height: 1.4; letter-spacing: -0.01em; }
+.hero .ctas { margin-top: clamp(0.75rem, 2.4svh, 1.6rem); }
+.stage { position: relative; width: 100%; max-width: 1100px; height: 100%; display: grid; justify-items: center; align-items: start; }
+.phone--hero { height: min(94svh, 900px); }
+.float { position: absolute; display: grid; justify-items: center; gap: 0.5rem; width: clamp(84px, 11vw, 150px); z-index: 2; }
+.float img { width: 100%; height: auto; filter: drop-shadow(0 24px 22px rgb(0 0 0 / .18)); }
+.float--1 { left: 4%;  top: 8%; } .float--2 { left: 14%; top: 48%; } .float--3 { right: 5%; top: 6%; } .float--4 { right: 14%; top: 46%; }
+@media (max-width: 760px) {
+  .phone--hero { height: auto; width: min(68vw, 300px); }
+  .float { width: 76px; } .float .chip { font-size: 0.72rem; }
+  .float--1 { left: -2%; top: 10%; } .float--3 { right: -2%; top: 30%; } .float--2, .float--4 { display: none; }
+  .ctas { gap: 0.9rem 1.2rem; }
 }
 
 /* ========================================================= DEMO SCREENS == */
 .demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-inline: max(var(--gutter), calc((100vw - 1180px) / 2)); }
-.demo__copy h2 { font-size: clamp(2.2rem, 1rem + 3.6vw, 4.4rem); max-width: 11ch; }
-.demo__copy p { margin-top: 1.1rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem); line-height: 1.45; color: var(--ink-soft); max-width: 28ch; }
-.soon { display: inline-block; margin-top: 1.2rem; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
-.s-photo { background: radial-gradient(45vmax 45vmax at 75% 50%, color-mix(in oklab, var(--glow) 10%, transparent), transparent 70%), var(--bg); }
-.s-bill  { background: radial-gradient(45vmax 45vmax at 70% 55%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%), var(--bg-2); }
-.s-nudge { background: radial-gradient(45vmax 45vmax at 72% 50%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%), var(--bg); }
+.demo__copy h2 { font-size: clamp(2.4rem, 1rem + 3.8vw, 4.75rem); max-width: 11ch; }
+.demo__copy p { margin-top: 1.1rem; font-size: clamp(1.1rem, 0.95rem + 0.45vw, 1.4rem); line-height: 1.4; color: var(--ink-soft); max-width: 26ch; letter-spacing: -0.01em; }
+.soon { display: inline-block; margin-top: 1.2rem; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); background: rgb(0 0 0 / .05); }
+.demo .phone { justify-self: center; height: min(80svh, 720px); }
+.s-photo { background: var(--white); }
+.s-bill  { background: var(--mist); }
+.s-nudge { background: radial-gradient(50vmax 40vmax at 72% 55%, rgb(232 82 63 / .22), transparent 70%), radial-gradient(40vmax 40vmax at 60% 20%, rgb(242 162 44 / .16), transparent 70%), var(--night); color: var(--ink-night); }
+.s-nudge .demo__copy p { color: var(--ink-night-soft); }
 @media (max-width: 860px) {
   .demo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; justify-items: center; text-align: center; gap: clamp(1rem, 3svh, 1.75rem); }
   .demo__copy { display: grid; justify-items: center; }
-  .demo__copy h2 { font-size: clamp(2rem, 9vw, 2.8rem); max-width: 13ch; }
-  .demo__copy p { margin-top: 0.6rem; font-size: 1.02rem; }
+  .demo__copy h2 { font-size: clamp(2.1rem, 9.4vw, 3rem); max-width: 13ch; }
+  .demo__copy p { margin-top: 0.6rem; font-size: 1.05rem; }
   .soon { margin-top: 0.7rem; }
+  .demo .phone { height: min(100%, 640px); max-width: 76vw; align-self: start; }
 }
 
-/* ---------------------------------------------------------- the phone -- */
-.phone { position: relative; justify-self: center; align-self: center; height: min(76svh, 700px); aspect-ratio: 9 / 19.5; border-radius: 15% / 7%; padding: 2.4%;
-  background: linear-gradient(150deg, var(--device-hi), var(--device-lo) 55%, var(--device-hi));
-  box-shadow: 0 50px 100px -30px var(--shade), inset 0 0 0 1.5px color-mix(in oklab, var(--hi) 14%, transparent), 0 0 0 1px rgb(2 6 4 / .8); }
-.phone__screen { position: relative; text-align: left; height: 100%; border-radius: 13% / 6%; overflow: hidden; container-type: inline-size; isolation: isolate; }
-.island { position: absolute; left: 50%; top: 2.4%; translate: -50% 0; width: 31%; height: 4.2%; border-radius: 99px; background: var(--shade); z-index: 9; }
-.status { position: absolute; left: 9%; right: 8%; top: 3.5%; z-index: 8; display: flex; justify-content: space-between; align-items: center; font-size: 4.2cqi; font-weight: 650; }
-.status svg { height: 3.6cqi; width: auto; }
-.status span:last-child { display: inline-flex; gap: 1.6cqi; align-items: center; }
-@media (max-width: 860px) { .phone { height: min(100%, 640px); max-width: 76vw; align-self: start; } }
-
-/* photo demo: camera view, then the shelf list */
-.cam { position: absolute; inset: 0; z-index: 3; color: var(--hi);
-  background: radial-gradient(80% 40% at 50% 0, #2C463A, transparent 70%), linear-gradient(180deg, #1A2B22, #0B140F); }
-.cam__shelf { position: absolute; left: 0; right: 0; height: 1.6cqi; background: linear-gradient(180deg, rgb(244 255 246 / .45), rgb(159 211 168 / .1)); }
+/* photo demo: camera view, then the list */
+.cam { position: absolute; inset: 0; z-index: 3; color: #fff;
+  background: radial-gradient(80% 40% at 50% 0, #3D4A44, transparent 70%), linear-gradient(180deg, #232A27, #0E1311); }
+.cam__shelf { position: absolute; left: 0; right: 0; height: 1.6cqi; background: linear-gradient(180deg, rgb(255 255 255 / .45), rgb(255 255 255 / .08)); }
 .cam__shelf--a { top: 47%; } .cam__shelf--b { top: 74%; }
 .cam__ui { position: absolute; inset: 0; z-index: 3; }
-.cam__shutter { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; width: 18cqi; height: 18cqi; border-radius: 50%; border: 1.2cqi solid var(--hi); display: grid; place-items: center; }
-.cam__shutter::after { content: ""; width: 78%; height: 78%; border-radius: 50%; background: var(--hi); }
+.cam__shutter { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; width: 18cqi; height: 18cqi; border-radius: 50%; border: 1.2cqi solid #fff; display: grid; place-items: center; }
+.cam__shutter::after { content: ""; width: 78%; height: 78%; border-radius: 50%; background: #fff; }
 .cam__flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 7; pointer-events: none; }
-.food { position: absolute; width: 27cqi; aspect-ratio: 1; z-index: 4; transform-origin: 50% 50%; filter: drop-shadow(0 2cqi 2cqi rgb(2 6 4 / .5)); }
+.food { position: absolute; width: 27cqi; aspect-ratio: 1; z-index: 4; transform-origin: 50% 50%; filter: drop-shadow(0 2cqi 2cqi rgb(0 0 0 / .45)); }
 .food img { width: 100%; height: 100%; object-fit: contain; }
-.food i { position: absolute; inset: -6%; border-radius: 4cqi; opacity: 0;
+.food i { position: absolute; inset: -6%; opacity: 0;
   background:
-    linear-gradient(var(--hi), var(--hi)) 0 0 / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 0 0 / 0.8cqi 5cqi,
-    linear-gradient(var(--hi), var(--hi)) 100% 0 / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 100% 0 / 0.8cqi 5cqi,
-    linear-gradient(var(--hi), var(--hi)) 0 100% / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 0 100% / 0.8cqi 5cqi,
-    linear-gradient(var(--hi), var(--hi)) 100% 100% / 5cqi 0.8cqi, linear-gradient(var(--hi), var(--hi)) 100% 100% / 0.8cqi 5cqi;
+    linear-gradient(#FFD60A, #FFD60A) 0 0 / 5cqi 0.8cqi, linear-gradient(#FFD60A, #FFD60A) 0 0 / 0.8cqi 5cqi,
+    linear-gradient(#FFD60A, #FFD60A) 100% 0 / 5cqi 0.8cqi, linear-gradient(#FFD60A, #FFD60A) 100% 0 / 0.8cqi 5cqi,
+    linear-gradient(#FFD60A, #FFD60A) 0 100% / 5cqi 0.8cqi, linear-gradient(#FFD60A, #FFD60A) 0 100% / 0.8cqi 5cqi,
+    linear-gradient(#FFD60A, #FFD60A) 100% 100% / 5cqi 0.8cqi, linear-gradient(#FFD60A, #FFD60A) 100% 100% / 0.8cqi 5cqi;
   background-repeat: no-repeat; }
-.app { position: absolute; inset: 0; z-index: 2; background: var(--paper); color: var(--paper-ink); opacity: 0; }
-.app__head { position: absolute; left: 6cqi; right: 6cqi; top: 15%; display: flex; justify-content: space-between; align-items: baseline; }
-.app__head b { font-size: 8.6cqi; font-weight: 780; letter-spacing: -0.03em; }
-.app__head span { font-size: 3.8cqi; color: var(--paper-soft); font-weight: 600; }
-.rows { position: absolute; left: 4cqi; right: 4cqi; top: 24%; display: grid; gap: 2.2cqi; }
-.row { display: grid; grid-template-columns: 13cqi minmax(0, 1fr) auto; align-items: center; gap: 3cqi; height: 16cqi; padding: 0 3cqi; border-radius: 4.4cqi;
-  background: var(--paper-card); box-shadow: 0 0.6cqi 2cqi -0.6cqi rgb(21 26 22 / .14), inset 0 0 0 1px var(--paper-line); }
-.row__slot { width: 13cqi; height: 13cqi; }
-.row b { font-size: 4.3cqi; font-weight: 720; display: block; line-height: 1.15; }
-.row small { font-size: 3.3cqi; color: var(--paper-soft); display: block; }
-.row .chip { font-size: 3.3cqi; padding: 1cqi 2.6cqi 1cqi 2cqi; gap: 1.5cqi; }
-.row .chip::before { width: 1.8cqi; height: 1.8cqi; }
+#photoScreen .app { z-index: 2; opacity: 0; }
 
-/* bill demo: a printed grocery bill */
+/* bill demo */
 .bill { justify-self: center; align-self: center; width: min(100%, 400px); position: relative; }
-.receipt { position: relative; text-align: left; background: var(--paper); color: var(--paper-ink); padding: 1.6rem 1.4rem 1.4rem; border-radius: 6px 6px 0 0;
-  box-shadow: 0 40px 80px -30px var(--shade);
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, radial-gradient(circle 7px at 8px 100%, transparent 98%, #000) bottom / 16px 14px repeat-x;
-          mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, radial-gradient(circle 7px at 8px 100%, transparent 98%, #000) bottom / 16px 14px repeat-x; }
-.receipt header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 0.9rem; border-bottom: 1.5px dashed var(--paper-line); }
-.receipt header b { font-size: 1.05rem; font-weight: 780; letter-spacing: -0.01em; }
-.receipt header span { font-size: 0.8rem; color: var(--paper-soft); }
-.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--paper-line); position: relative; }
+.receipt { position: relative; text-align: left; background: #fff; color: var(--ink); padding: 1.6rem 1.4rem 1.4rem; border-radius: 22px;
+  box-shadow: 0 50px 90px -40px rgb(0 0 0 / .35), 0 0 0 1px rgb(0 0 0 / .04); }
+.receipt header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 0.9rem; border-bottom: 1px solid var(--paper-line); }
+.receipt header b { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.015em; }
+.receipt header span { font-size: 0.8rem; color: var(--ink-soft); }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--paper-line); position: relative; }
 .line:last-of-type { border-bottom: 0; }
-.line b { font-weight: 700; font-size: 0.98rem; display: block; }
-.line small { font-size: 0.78rem; color: var(--paper-soft); }
+.line b { font-weight: 600; font-size: 1rem; display: block; }
+.line small { font-size: 0.8rem; color: var(--ink-soft); }
 .line__end { display: grid; justify-items: end; min-width: 6.2rem; }
 .line__end > * { grid-area: 1 / 1; }
-.line__price { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 0.95rem; }
-.scanbar { position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; opacity: 0; z-index: 3;
-  background: var(--accent); box-shadow: 0 0 18px 4px color-mix(in oklab, var(--accent) 55%, transparent); }
-.receipt footer { display: flex; justify-content: space-between; padding-top: 0.9rem; border-top: 1.5px dashed var(--paper-line); font-weight: 780; }
+.line__price { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 0.98rem; }
+.scanbar { position: absolute; left: -6px; right: -6px; top: 0; height: 3px; border-radius: 3px; opacity: 0; z-index: 3;
+  background: linear-gradient(90deg, var(--warm-a), var(--warm-b)); box-shadow: 0 0 22px 4px rgb(242 162 44 / .55); }
+.receipt footer { display: flex; justify-content: space-between; padding-top: 0.9rem; border-top: 1px solid var(--paper-line); font-weight: 700; }
 @media (max-width: 860px) {
   .bill { width: min(100%, 340px); align-self: start; }
   .receipt { padding: 1.1rem 1.1rem 1.2rem; }
-  .line { padding: 0.5rem 0; } .line b { font-size: 0.92rem; }
+  .line { padding: 0.5rem 0; } .line b { font-size: 0.94rem; }
 }
 @media (max-width: 860px) and (max-height: 760px) { .line small { display: none; } }
 
 /* nudge demo: iPhone lock screen */
-.lock { position: absolute; inset: 0; color: var(--hi);
+.lock { position: absolute; inset: 0; color: #fff;
   background:
-    radial-gradient(70% 45% at 20% 18%, color-mix(in oklab, var(--accent) 55%, transparent), transparent 70%),
-    radial-gradient(80% 50% at 90% 60%, color-mix(in oklab, var(--glow) 45%, transparent), transparent 70%),
-    radial-gradient(90% 60% at 30% 100%, var(--fresh-ink), transparent 70%),
-    linear-gradient(170deg, #243B2D, var(--bg)); }
-.lock__dim { position: absolute; inset: 0; background: var(--shade); opacity: 0; z-index: 6; pointer-events: none; }
+    radial-gradient(70% 45% at 15% 20%, #F2A22C, transparent 70%),
+    radial-gradient(80% 50% at 95% 55%, #E8523F, transparent 70%),
+    radial-gradient(90% 60% at 30% 100%, #6B2A6E, transparent 70%),
+    linear-gradient(170deg, #C2410C, #2B0F2E); }
+.lock__dim { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 6; pointer-events: none; }
 .lock__date { position: absolute; top: 12%; left: 0; right: 0; text-align: center; font-size: 5.2cqi; font-weight: 600; opacity: 0.9; }
-.lock__time { position: absolute; top: 15%; left: 0; right: 0; text-align: center; font-size: 27cqi; font-weight: 640; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(244 255 246 / .93); }
+.lock__time { position: absolute; top: 15%; left: 0; right: 0; text-align: center; font-size: 27cqi; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .92); }
 .stack { position: absolute; left: 4%; right: 4%; bottom: 17%; display: grid; z-index: 3; }
 .ban { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3cqi; align-items: center; text-align: left;
-  padding: 3.6cqi 4cqi; border-radius: 6.4cqi; color: var(--paper-ink);
-  background: color-mix(in oklab, var(--paper) 74%, transparent); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  box-shadow: 0 10px 30px -10px rgb(2 6 4 / .4); transform-origin: 50% 100%; }
+  padding: 3.6cqi 4cqi; border-radius: 6.4cqi; color: var(--ink);
+  background: rgb(245 245 247 / .72); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / .35); transform-origin: 50% 100%; }
 .ban img { width: 10.5cqi; height: 10.5cqi; border-radius: 2.6cqi; }
 .ban__top { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqi; }
-.ban b { font-size: 4.1cqi; font-weight: 720; line-height: 1.25; }
-.ban time { font-size: 3.4cqi; color: rgb(21 26 22 / .55); white-space: nowrap; }
+.ban b { font-size: 4.1cqi; font-weight: 650; line-height: 1.25; }
+.ban time { font-size: 3.4cqi; color: rgb(0 0 0 / .5); white-space: nowrap; }
 .ban p { margin-top: 0.4cqi; font-size: 4cqi; line-height: 1.3; }
 .lock__foot { position: absolute; left: 10%; right: 10%; bottom: 4.5%; display: flex; justify-content: space-between; z-index: 3; }
-.lock__foot i { width: 12cqi; height: 12cqi; border-radius: 50%; display: grid; place-items: center; background: rgb(2 6 4 / .3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.lock__foot i { width: 12cqi; height: 12cqi; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / .25); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .lock__foot svg { width: 5.4cqi; height: 5.4cqi; }
-.lock__bar { position: absolute; left: 50%; bottom: 1.6%; translate: -50% 0; width: 36%; height: 1.2cqi; border-radius: 9px; background: var(--hi); z-index: 3; }
+.lock__bar { position: absolute; left: 50%; bottom: 1.6%; translate: -50% 0; width: 36%; height: 1.2cqi; border-radius: 9px; background: #fff; z-index: 3; }
 
 /* ============================================================== CLOSE == */
 .close { place-items: center; text-align: center; grid-template-rows: 1fr auto;
-  background: radial-gradient(60vmax 45vmax at 50% 100%, color-mix(in oklab, var(--glow) 18%, transparent), transparent 70%), var(--bg); }
+  background: radial-gradient(50vmax 36vmax at 50% 0%, rgb(242 162 44 / .14), transparent 70%), var(--mist); }
 .close__inner { display: grid; justify-items: center; gap: 1.25rem; }
-.close__inner img { width: 76px; height: 76px; border-radius: 19px; box-shadow: 0 24px 50px -16px var(--shade); }
-.close h2 { font-size: clamp(2.6rem, 1rem + 5vw, 5.4rem); max-width: 12ch; }
-.close p { color: var(--ink-soft); font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem); }
-.close .btn { min-height: 56px; padding: 0 2rem; font-size: 1.05rem; margin-top: 0.4rem; }
-.foot { width: 100%; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.875rem; color: var(--ink-soft); }
+.close__inner img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 30px 50px -20px rgb(0 0 0 / .35), 0 0 0 0.5px rgb(0 0 0 / .1); }
+.close h2 { font-size: clamp(2.7rem, 1rem + 5vw, 5.5rem); max-width: 12ch; }
+.close p { color: var(--ink-soft); font-size: clamp(1.1rem, 0.95rem + 0.4vw, 1.35rem); }
+.close .btn { margin-top: 0.4rem; }
+.foot { width: 100%; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--ink-soft); padding-top: 1rem; border-top: 1px solid #D2D2D7; }
 .foot nav { display: flex; gap: 1.25rem; }
-.foot a { color: inherit; text-decoration: none; } .foot a:hover { color: var(--ink); }
+.foot a { color: inherit; text-decoration: none; } .foot a:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 600px) { .foot { justify-content: center; } }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .btn svg, .dots a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .dots a, .bar, .more::after { transition: none; } }
 </style>
 </head>
 <body>
 
-<header class="bar">
-  <a class="mark" href="#top" aria-label="ShelfCare home"><img src="assets/icon.png" alt="" width="32" height="32">ShelfCare</a>
-  <a class="btn btn--ghost" href="#join">Early access</a>
+<header class="bar" id="bar">
+  <a class="mark" href="#top" aria-label="ShelfCare home"><img src="assets/icon.png" alt="" width="28" height="28">ShelfCare</a>
+  <a class="pill" href="#join">Early access</a>
 </header>
 
-<ol class="dots" aria-label="Sections">
+<ol class="dots" id="dots" aria-label="Sections">
   <li><a href="#top" aria-label="Start" aria-current="true"></a></li>
   <li><a href="#photo" aria-label="One photo"></a></li>
   <li><a href="#bill" aria-label="Share the bill"></a></li>
@@ -251,20 +261,33 @@ img { display: block; }
   <!-- 1 · Hook -->
   <section class="screen hero" id="top" data-scene="hero">
     <div class="hero__copy">
-      <h1 class="split">Eat it before it <em>goes off.</em></h1>
+      <h1 class="split">Eat it before it <span class="grad">goes off.</span></h1>
       <p class="fade">Photograph your fridge. ShelfCare reminds you before anything spoils.</p>
-      <a class="btn fade" href="#join">Get early access <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      <div class="ctas fade"><a class="btn" href="#join">Get early access</a><a class="more" href="#photo">See how it works</a></div>
     </div>
-    <div class="shelf" role="img" aria-label="A fridge shelf. Coriander goes off today, milk tomorrow, idli batter in 2 days, paneer in 3 days, tomatoes in 4 days, carrots in 12 days.">
-      <div class="shelf__items" aria-hidden="true">
-        <div class="item"><span class="chip chip--past">Today</span><img src="assets/coriander.webp" alt="" width="320" height="320"></div>
-        <div class="item"><span class="chip chip--soon">Tomorrow</span><img src="assets/milk.webp" alt="" width="320" height="320"></div>
-        <div class="item"><span class="chip chip--soon">2 days</span><img src="assets/batter.webp" alt="" width="320" height="320"></div>
-        <div class="item"><span class="chip chip--soon">3 days</span><img src="assets/paneer.webp" alt="" width="320" height="320"></div>
-        <div class="item"><span class="chip">4 days</span><img src="assets/tomato.webp" alt="" width="320" height="320"></div>
-        <div class="item"><span class="chip">12 days</span><img src="assets/carrot.webp" alt="" width="320" height="320"></div>
+    <div class="stage">
+      <div class="float float--1" aria-hidden="true"><span class="chip chip--past">Today</span><img src="assets/coriander.webp" alt="" width="320" height="320"></div>
+      <div class="float float--2" aria-hidden="true"><span class="chip chip--soon">2 days</span><img src="assets/batter.webp" alt="" width="320" height="320"></div>
+      <div class="float float--3" aria-hidden="true"><span class="chip chip--soon">Tomorrow</span><img src="assets/milk.webp" alt="" width="320" height="320"></div>
+      <div class="float float--4" aria-hidden="true"><span class="chip">12 days</span><img src="assets/carrot.webp" alt="" width="320" height="320"></div>
+      <div class="phone phone--hero" role="img" aria-label="The ShelfCare app listing fridge items, soonest to spoil first: coriander today, milk tomorrow, idli batter in 2 days, paneer in 3 days.">
+        <div class="phone__screen" aria-hidden="true">
+          <div class="phone__in">
+            <div class="island"></div>
+            <div class="status"><span>9:41</span><span>
+              <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg viewBox="0 0 27 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="23" height="11" rx="3.5" opacity=".45"/><rect x="2.5" y="2.5" width="15" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M25.5 4v4" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
+            </span></div>
+            <div class="app">
+              <div class="app__head"><b>Your shelf</b><span>6 items</span></div>
+              <div class="rows" id="heroRows"></div>
+              <div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/></svg></div>
+              <div class="tabbar"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="phone__glass"></div>
+        </div>
       </div>
-      <div class="shelf__glass" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -275,18 +298,21 @@ img { display: block; }
       <p class="fade">It reads every item and lines them up, soonest first.</p>
     </div>
     <div class="phone" role="img" aria-label="ShelfCare reads a photo of a fridge shelf and lists each item with the days it has left, soonest first.">
-      <div class="phone__screen" id="photoScreen" aria-hidden="true">
-        <div class="island"></div>
-        <div class="app">
-          <div class="app__head"><b>Your shelf</b><span>6 items</span></div>
-          <div class="rows" id="rows"></div>
+      <div class="phone__screen" aria-hidden="true">
+        <div class="phone__in" id="photoScreen">
+          <div class="island"></div>
+          <div class="app">
+            <div class="app__head"><b>Your shelf</b><span>6 items</span></div>
+            <div class="rows" id="rows"></div>
+          </div>
+          <div class="cam">
+            <div class="cam__shelf cam__shelf--a"></div><div class="cam__shelf cam__shelf--b"></div>
+            <div class="cam__ui"><div class="cam__shutter"></div></div>
+          </div>
+          <div id="foods"></div>
+          <div class="cam__flash"></div>
         </div>
-        <div class="cam">
-          <div class="cam__shelf cam__shelf--a"></div><div class="cam__shelf cam__shelf--b"></div>
-          <div class="cam__ui"><div class="cam__shutter"></div></div>
-        </div>
-        <div id="foods"></div>
-        <div class="cam__flash"></div>
+        <div class="phone__glass"></div>
       </div>
     </div>
   </section>
@@ -312,35 +338,38 @@ img { display: block; }
   </section>
 
   <!-- 4 · The nudge -->
-  <section class="screen demo s-nudge" id="nudge" data-scene="nudge">
+  <section class="screen demo s-nudge" id="nudge" data-scene="nudge" data-night>
     <div class="demo__copy">
-      <h2 class="split">One nudge, the evening before.</h2>
+      <h2 class="split">One nudge,<br> <span class="grad">the evening before.</span></h2>
       <p class="fade">With a dish to cook it in.</p>
     </div>
     <div class="phone" id="iphone" role="img" aria-label="iPhone lock screen at 7:00 with a ShelfCare notification: Paneer goes off tomorrow. Paneer butter masala tonight?">
       <div class="phone__screen" aria-hidden="true">
-        <div class="lock">
-          <div class="island"></div>
-          <div class="status">
-            <span>Jio</span>
-            <span>
-              <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-              <svg viewBox="0 0 27 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="23" height="11" rx="3.5" opacity=".45"/><rect x="2.5" y="2.5" width="15" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M25.5 4v4" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
-            </span>
+        <div class="phone__in">
+          <div class="lock">
+            <div class="island"></div>
+            <div class="status">
+              <span>Jio</span>
+              <span>
+                <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                <svg viewBox="0 0 27 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="23" height="11" rx="3.5" opacity=".45"/><rect x="2.5" y="2.5" width="15" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M25.5 4v4" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
+              </span>
+            </div>
+            <div class="lock__date">Sunday 27 December</div>
+            <div class="lock__time" id="clock">7:00</div>
+            <div class="stack">
+              <div class="ban ban--old"><img src="assets/icon.png" alt=""><div><div class="ban__top"><b>Milk goes off tomorrow</b><time>Yesterday</time></div><p>Make paal payasam?</p></div></div>
+              <div class="ban ban--new"><img src="assets/icon.png" alt=""><div><div class="ban__top"><b>Paneer goes off tomorrow</b><time>now</time></div><p>Paneer butter masala tonight?</p></div></div>
+            </div>
+            <div class="lock__foot">
+              <i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8v4l-2 3v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9L8 6z"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/></svg></i>
+            </div>
+            <div class="lock__bar"></div>
+            <div class="lock__dim"></div>
           </div>
-          <div class="lock__date">Sunday 27 December</div>
-          <div class="lock__time" id="clock">7:00</div>
-          <div class="stack">
-            <div class="ban ban--old"><img src="assets/icon.png" alt=""><div><div class="ban__top"><b>Milk goes off tomorrow</b><time>Yesterday</time></div><p>Make paal payasam?</p></div></div>
-            <div class="ban ban--new"><img src="assets/icon.png" alt=""><div><div class="ban__top"><b>Paneer goes off tomorrow</b><time>now</time></div><p>Paneer butter masala tonight?</p></div></div>
-          </div>
-          <div class="lock__foot">
-            <i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8v4l-2 3v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9L8 6z"/></svg></i>
-            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/></svg></i>
-          </div>
-          <div class="lock__bar"></div>
-          <div class="lock__dim"></div>
         </div>
+        <div class="phone__glass"></div>
       </div>
     </div>
   </section>
@@ -348,10 +377,10 @@ img { display: block; }
   <!-- 5 · Ask -->
   <section class="screen close" id="join" data-scene="close">
     <div class="close__inner">
-      <img src="assets/icon.png" alt="" width="76" height="76" class="fade">
+      <img src="assets/icon.png" alt="" width="96" height="96" class="fade">
       <h2 class="split">Waste less, without trying.</h2>
-      <p class="fade">iPhone first, Android early next year.</p>
-      <a class="btn fade" href="mailto:hello@shelfcare.in?subject=ShelfCare%20early%20access">Get early access <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      <p class="fade">iPhone first. Android early next year.</p>
+      <a class="btn fade" href="mailto:hello@shelfcare.in?subject=ShelfCare%20early%20access">Get early access</a>
     </div>
     <footer class="foot">
       <span>© 2026 ShelfCare · Made in Coimbatore</span>
@@ -367,7 +396,6 @@ img { display: block; }
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* photo demo data: where each item sits in the camera view, and its row */
   const FOODS = [
     { k: "paneer",    name: "Paneer",      meta: "200 g",    chip: "3 days",   c: "soon", x: 8,  y: 23 },
     { k: "coriander", name: "Coriander",   meta: "1 bunch",  chip: "Today",    c: "past", x: 38, y: 21 },
@@ -377,7 +405,7 @@ img { display: block; }
     { k: "carrot",    name: "Carrots",     meta: "500 g",    chip: "12 days",  c: "",     x: 67, y: 50 },
   ];
   const ORDER = ["coriander", "milk", "batter", "paneer", "tomato", "carrot"];
-  const foods = $("#foods"), rows = $("#rows");
+  const foods = $("#foods");
   FOODS.forEach(f => {
     const d = document.createElement("div");
     d.className = "food"; d.dataset.k = f.k;
@@ -385,15 +413,16 @@ img { display: block; }
     d.innerHTML = `<img src="assets/${f.k}.webp" alt=""><i></i>`;
     foods.appendChild(d);
   });
-  ORDER.forEach(k => {
+  const fillRows = (box, withImg) => ORDER.forEach(k => {
     const f = FOODS.find(x => x.k === k);
     const r = document.createElement("div");
     r.className = "row"; r.dataset.k = k;
-    r.innerHTML = `<div class="row__slot"></div><div><b>${f.name}</b><small>${f.meta}</small></div><span class="chip ${f.c ? "chip--" + f.c : ""}">${f.chip}</span>`;
-    rows.appendChild(r);
+    r.innerHTML = `<div class="row__slot">${withImg ? `<img src="assets/${k}.webp" alt="">` : ""}</div><div><b>${f.name}</b><small>${f.meta}</small></div><span class="chip ${f.c ? "chip--" + f.c : ""}">${f.chip}</span>`;
+    box.appendChild(r);
   });
+  fillRows($("#heroRows"), true);
+  fillRows($("#rows"), false);
 
-  /* split headlines into masked words */
   $$(".split").forEach(h => {
     const walk = n => [...n.childNodes].forEach(c => {
       if (c.nodeType === 3) {
@@ -410,83 +439,79 @@ img { display: block; }
     walk(h);
   });
 
-  /* dots follow the visible screen */
-  const dots = $$(".dots a");
-  const screens = $$(".screen");
+  const dots = $$("#dots a"), screens = $$(".screen"), bar = $("#bar"), dotsBox = $("#dots");
 
   if (reduce || !window.gsap) {
-    // final states, nothing moves
     $$(".line__price").forEach(p => p.style.visibility = "hidden");
-    $(".cam").style.display = "none"; foods.style.display = "none"; $(".app").style.opacity = 1;
-    $$(".row__slot").forEach(s => { const k = s.parentNode.dataset.k; s.innerHTML = `<img src="assets/${k}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`; });
+    $(".cam").style.display = "none"; foods.style.display = "none"; $("#photoScreen .app").style.opacity = 1;
+    $$("#rows .row__slot").forEach(s => { const k = s.parentNode.dataset.k; s.innerHTML = `<img src="assets/${k}.webp" alt="">`; });
     $(".ban--old").style.opacity = 0;
   }
 
+  const scenes = {};
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) { scenes[e.target.dataset.scene]?.leave?.(); return; }
     const i = screens.indexOf(e.target);
     dots.forEach((d, j) => d.setAttribute("aria-current", i === j));
+    const night = e.target.hasAttribute("data-night");
+    bar.classList.toggle("is-night", night); dotsBox.classList.toggle("is-night", night);
     scenes[e.target.dataset.scene]?.enter?.();
   }), { threshold: 0.6 });
 
-  const scenes = {};
   if (!reduce && window.gsap) {
     const E = "expo.out";
     const intro = (sec, tl, at = 0) => {
-      tl.fromTo($$(".split .w > span", sec), { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: E, stagger: 0.06 }, at)
-        .fromTo($$(".fade", sec), { y: 18, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.8, ease: E, stagger: 0.08 }, at + 0.25);
+      tl.fromTo($$(".split .w > span", sec), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: E, stagger: 0.06 }, at)
+        .fromTo($$(".fade", sec), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: E, stagger: 0.08 }, at + 0.3);
       return tl;
     };
     const make = (name, build) => {
       const sec = $(`[data-scene="${name}"]`);
-      let tl = null;
+      let tl = null, extra = [];
       scenes[name] = {
-        enter() { if (tl) tl.kill(); tl = build(sec); },
+        enter() { if (tl) tl.kill(); extra.forEach(x => x.kill()); extra = []; tl = build(sec, extra); },
         leave() { if (tl) { tl.progress(1).kill(); tl = null; } }
       };
       gsap.set($$(".split .w > span", sec), { yPercent: 110 });
       gsap.set($$(".fade", sec), { opacity: 0 });
     };
 
-    /* 1 · items drop onto the shelf, then their days pop up */
-    make("hero", sec => {
-      const items = $$(".item", sec);
+    /* 1 · the phone rises, rows settle in soonest first, food floats around it */
+    make("hero", (sec, extra) => {
+      const phone = $(".phone--hero", sec), rs = $$(".row", phone), fl = $$(".float", sec);
       const tl = gsap.timeline();
       intro(sec, tl, 0.1);
-      tl.from($(".shelf__glass", sec), { scaleX: 0, opacity: 0, duration: 1.1, ease: E }, 0.2)
-        .from(items.map(i => $("img", i)), { y: -innerHeight * 0.45, rotation: () => gsap.utils.random(-25, 25), opacity: 0, duration: 1, ease: "bounce.out", stagger: { each: 0.09, from: "random" } }, 0.45)
-        .from(items.map(i => $(".chip", i)), { y: 14, scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2.4)", stagger: 0.08 }, 1.5)
-        .to($(".chip--past", sec), { scale: 1.12, duration: 0.35, ease: "power2.out", yoyo: true, repeat: 3 }, 2.4);
+      tl.fromTo(phone, { y: "28%", rotateX: 18, opacity: 0, transformPerspective: 1400 }, { y: 0, rotateX: 0, opacity: 1, duration: 1.6, ease: E }, 0.25)
+        .fromTo(rs, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: E, stagger: 0.08 }, 0.9)
+        .fromTo($$(".chip", phone), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.4)", stagger: 0.08 }, 1.3)
+        .fromTo(fl, { y: 60, scale: 0.7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 1.2, ease: E, stagger: 0.12 }, 0.8)
+        .call(() => fl.forEach((f, i) => extra.push(gsap.to(f, { y: i % 2 ? 14 : -14, rotation: i % 2 ? 3 : -3, duration: 2.6 + i * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1 }))), null, 2);
       return tl;
     });
 
     /* 2 · camera reads each item, shutter, items fly into a sorted list. Loops. */
     make("photo", sec => {
-      const screen = $("#photoScreen", sec);
+      const screen = $("#photoScreen", sec), app = $(".app", screen);
       const fs = $$(".food", sec), rs = $$(".row", sec);
       gsap.set(fs, { clearProps: "transform,opacity" });
-      gsap.set($(".cam", sec), { opacity: 1 }); gsap.set($(".app", sec), { opacity: 0 });
-      gsap.set(rs, { opacity: 0, clearProps: "transform" }); gsap.set($$("i", sec), { opacity: 0, scale: 1.3 });
+      gsap.set($(".cam", sec), { opacity: 1 }); gsap.set(app, { opacity: 0 });
+      gsap.set(rs, { opacity: 0, clearProps: "transform" }); gsap.set($$(".food i", sec), { opacity: 0, scale: 1.3 });
       const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.4, onRepeat() { gsap.set(fs, { clearProps: "transform" }); } });
-      const flyTo = () => {
-        const base = screen.getBoundingClientRect();
-        fs.forEach(f => {
-          gsap.set(f, { clearProps: "transform" });
-          const a = f.getBoundingClientRect();
-          const s = $(`.row[data-k="${f.dataset.k}"] .row__slot`, sec).getBoundingClientRect();
-          f._to = { x: (s.left + s.width / 2) - (a.left + a.width / 2), y: (s.top + s.height / 2) - (a.top + a.height / 2), scale: s.width / a.width };
-        });
-      };
-      tl.set(sec, {}, 0);
+      const flyTo = () => fs.forEach(f => {
+        gsap.set(f, { clearProps: "transform" });
+        const a = f.getBoundingClientRect();
+        const s = $(`.row[data-k="${f.dataset.k}"] .row__slot`, sec).getBoundingClientRect();
+        f._to = { x: (s.left + s.width / 2) - (a.left + a.width / 2), y: (s.top + s.height / 2) - (a.top + a.height / 2), scale: s.width / a.width };
+      });
       if (!sec._seen) { intro(sec, tl, 0); sec._seen = true; }
-      tl.set($(".cam", sec), { opacity: 1 }, 0).set($(".app", sec), { opacity: 0 }, 0).set(rs, { opacity: 0 }, 0)
+      tl.set($(".cam", sec), { opacity: 1 }, 0).set(app, { opacity: 0 }, 0).set(rs, { opacity: 0 }, 0)
         .fromTo(fs, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: E, stagger: 0.05 }, 0.2)
         .to($$(".food i", sec), { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.16 }, 0.9)
         .to($(".cam__shutter", sec), { scale: 0.86, duration: 0.12, yoyo: true, repeat: 1 }, 2.05)
         .fromTo($(".cam__flash", sec), { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, 2.15)
         .set($$(".food i", sec), { opacity: 0 }, 2.15)
         .to($(".cam", sec), { opacity: 0, duration: 0.5, ease: "power2.out" }, 2.4)
-        .to($(".app", sec), { opacity: 1, duration: 0.4 }, 2.4)
+        .to(app, { opacity: 1, duration: 0.4 }, 2.4)
         .call(flyTo, null, 2.4)
         .to(fs, { x: (i, t) => t._to.x, y: (i, t) => t._to.y, scale: (i, t) => t._to.scale, duration: 0.9, ease: "power3.inOut",
                   stagger: i => ORDER.indexOf(fs[i].dataset.k) * 0.08 }, 2.45)
@@ -498,21 +523,21 @@ img { display: block; }
 
     /* 3 · a scan line runs down the bill; each price turns into a date. Loops. */
     make("bill", sec => {
-      const lines = $$(".line", sec), bar = $(".scanbar", sec), rec = $(".receipt", sec);
+      const lines = $$(".line", sec), sb = $(".scanbar", sec), rec = $(".receipt", sec);
       const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2 });
       if (!sec._seen) { intro(sec, tl, 0); sec._seen = true; }
       gsap.set($$(".line .chip", sec), { opacity: 0, scale: 0.6 }); gsap.set($$(".line__price", sec), { opacity: 1, y: 0 });
-      tl.fromTo(rec, { clipPath: "inset(0 0 100% 0)", y: 30 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 1.1, ease: "power3.out" }, 0.2)
-        .set(bar, { opacity: 1, top: 0 }, 1.4);
+      tl.fromTo(rec, { y: 60, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 1.1, ease: E }, 0.2)
+        .set(sb, { opacity: 1, top: 0 }, 1.3);
       lines.forEach((l, i) => {
         const t = 1.5 + i * 0.42;
-        tl.to(bar, { top: l.offsetTop + l.offsetHeight / 2, duration: 0.34, ease: "power1.inOut" }, t - 0.34)
+        tl.to(sb, { top: l.offsetTop + l.offsetHeight / 2, duration: 0.34, ease: "power1.inOut" }, t - 0.34)
           .to($(".line__price", l), { opacity: 0, y: -10, duration: 0.25 }, t)
           .fromTo($(".chip", l), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.4)" }, t + 0.08);
       });
-      tl.to(bar, { opacity: 0, duration: 0.3 }, 1.5 + lines.length * 0.42)
+      tl.to(sb, { opacity: 0, duration: 0.3 }, 1.5 + lines.length * 0.42)
         .to(rec, { y: 24, opacity: 0, duration: 0.5, ease: "power2.in" }, "+=2.8")
-        .set($$(".line__price", sec), { opacity: 1, y: 0 }).set($$(".line .chip", sec), { opacity: 0 }).set(rec, { opacity: 1 });
+        .set($$(".line__price", sec), { opacity: 1, y: 0 }).set($$(".line .chip", sec), { opacity: 0 });
       return tl;
     });
 
@@ -521,19 +546,24 @@ img { display: block; }
       const clock = $("#clock"), phone = $("#iphone");
       const tl = gsap.timeline();
       intro(sec, tl, 0);
-      tl.set($(".lock__dim", sec), { opacity: 0.75 }, 0).set($(".ban--new", sec), { opacity: 0, y: "-160%", scale: 0.92 }, 0)
+      tl.set($(".lock__dim", sec), { opacity: 0.8 }, 0).set($(".ban--new", sec), { opacity: 0, y: "-160%", scale: 0.92 }, 0)
         .set($(".ban--old", sec), { opacity: 0, y: 0, scale: 1 }, 0)
+        .fromTo(phone, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: E }, 0.1)
         .call(() => clock.textContent = "6:59", null, 0)
-        .call(() => clock.textContent = "7:00", null, 1.0)
-        .to($(".lock__dim", sec), { opacity: 0, duration: 0.5, ease: "power2.out" }, 1.1)
-        .to($(".ban--old", sec), { opacity: 1, duration: 0.3 }, 1.2)
-        .to(phone, { keyframes: { x: [0, -4, 4, -4, 4, -3, 3, 0], rotation: [0, -0.7, 0.7, -0.6, 0.6, -0.3, 0.3, 0] }, duration: 0.45, ease: "none" }, 1.5)
-        .to($(".ban--new", sec), { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.6)" }, 1.55)
-        .to($(".ban--old", sec), { y: "9%", scale: 0.93, opacity: 0.55, duration: 0.5, ease: E }, 1.6);
+        .call(() => clock.textContent = "7:00", null, 1.3)
+        .to($(".lock__dim", sec), { opacity: 0, duration: 0.5, ease: "power2.out" }, 1.4)
+        .to($(".ban--old", sec), { opacity: 1, duration: 0.3 }, 1.5)
+        .to(phone, { keyframes: { x: [0, -4, 4, -4, 4, -3, 3, 0], rotation: [0, -0.7, 0.7, -0.6, 0.6, -0.3, 0.3, 0] }, duration: 0.45, ease: "none" }, 1.8)
+        .to($(".ban--new", sec), { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.6)" }, 1.85)
+        .to($(".ban--old", sec), { y: "9%", scale: 0.93, opacity: 0.55, duration: 0.5, ease: E }, 1.9);
       return tl;
     });
 
-    make("close", sec => intro(sec, gsap.timeline(), 0));
+    make("close", sec => {
+      const tl = intro(sec, gsap.timeline(), 0.1);
+      tl.fromTo($(".close__inner img", sec), { scale: 0.6, rotation: -12 }, { scale: 1, rotation: 0, duration: 1.2, ease: "back.out(1.8)" }, 0);
+      return tl;
+    });
   }
   screens.forEach(s => io.observe(s));
 })();
