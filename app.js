@@ -1,4 +1,4 @@
-/* ShelfCare site v7: talking intro, fridge door open, smooth scroll. */
+/* ShelfCare site v8: magnet letters ask, a chit answers, the fridge door swings open. */
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -131,43 +131,59 @@
     gsap.from('.lock-time', { opacity: 0, y: 20, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '.lock', start: 'top 75%' } });
   }
 
-  /* ---------- Intro ---------- */
+  /* ---------- Intro: magnet letters on the fridge door ---------- */
   const intro = $('#intro');
   const seen = root.classList.contains('seen');
-  const line = $('#introLine');
-  const ans = $('#introA');
-  const ansText = $('#introAText');
+  const board = $('#board');
+  const chit = $('#chit');
+  const chitText = $('#chitText');
   let skipped = false;
   let opened = false;
+  let colour = 0;
 
   const wait = (ms) => new Promise((res, rej) => {
-    const t = setTimeout(() => (skipped ? rej('skip') : res()), ms);
-    if (skipped) { clearTimeout(t); rej('skip'); }
+    if (skipped) return rej('skip');
+    setTimeout(() => (skipped ? rej('skip') : res()), ms);
   });
-  const render = (parts, n) => {
-    let out = '', left = n;
-    parts.forEach(([txt, hl]) => {
-      const take = txt.slice(0, Math.max(0, left));
-      left -= txt.length;
-      if (!take) return;
-      out += hl ? `<span class="w">${take}</span>` : take;
+  const tween = (targets, vars) => new Promise((r) => {
+    if (!targets || (targets.length === 0)) return r();
+    gsap.to(targets, { ...vars, onComplete: r });
+  });
+  const line = () => { const l = document.createElement('div'); l.className = 'line'; board.appendChild(l); return l; };
+  const word = (text, into, before) => {
+    const w = document.createElement('span');
+    w.className = text === '?' ? 'word punct' : 'word';
+    [...text].forEach((ch) => {
+      const m = document.createElement('span');
+      m.className = 'mag m' + ((colour++ % 5) + 1);
+      m.textContent = ch;
+      m.style.rotate = (Math.sin(colour * 7.3) * 6).toFixed(1) + 'deg';
+      w.appendChild(m);
     });
-    line.innerHTML = out;
+    into.insertBefore(w, before || null);
+    return w;
   };
-  const type = async (parts, speed = 42) => {
-    const total = parts.reduce((s, [t]) => s + t.length, 0);
-    for (let i = 1; i <= total; i++) { render(parts, i); await wait(speed); }
+  const words = (text, into) => text.split(' ').map((t) => word(t, into));
+  const mags = (ws) => ws.flatMap((w) => [...w.children]);
+  const drop = (ws, gap = 0.06) => tween(mags(ws), {
+    startAt: { y: -innerHeight * 0.35, opacity: 0, rotation: () => gsap.utils.random(-40, 40) },
+    y: 0, opacity: 1, rotation: 0, duration: 0.55, ease: 'back.out(2.2)', stagger: gap,
+  });
+  const fall = async (ws) => {
+    await tween(mags(ws), {
+      y: () => innerHeight * gsap.utils.random(0.7, 1.1), x: () => gsap.utils.random(-80, 80),
+      rotation: () => gsap.utils.random(-160, 160), duration: 0.75, ease: 'power2.in', stagger: 0.025,
+    });
+    ws.forEach((w) => w.remove());
   };
-  const erase = async (parts, speed = 18) => {
-    const total = parts.reduce((s, [t]) => s + t.length, 0);
-    for (let i = total; i >= 0; i--) { render(parts, i); await wait(speed); }
+  const note = (text, tone) => {
+    chit.className = 'chit is-' + tone;
+    chitText.textContent = text;
+    gsap.fromTo(chit, { opacity: 0, scale: 1.25, rotation: -10, y: -20 },
+      { opacity: 1, scale: 1, rotation: gsap.utils.random(-3, 3), y: 0, duration: 0.5, ease: 'back.out(1.8)' });
   };
-  const say = async (text, tone) => {
-    ans.className = 'intro-a' + (tone ? ' is-' + tone : '');
-    ansText.textContent = text;
-    gsap.fromTo(ans, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' });
-  };
-  const unsay = () => gsap.to(ans, { opacity: 0, y: -6, duration: 0.2 });
+  const unnote = () => tween(chit, { opacity: 0, y: 30, rotation: 8, duration: 0.3, ease: 'power2.in' });
+  const label = (t) => board.setAttribute('aria-label', t);
 
   function openDoors(fast) {
     if (opened) return;
@@ -185,51 +201,55 @@
       setTimeout(done, 400);
       return;
     }
-    gsap.killTweensOf([ans, '.intro-line .w']);
-    const k = fast ? 0.55 : 1;
-    const tl = gsap.timeline({ onComplete: done });
-    tl.to('.caret', { opacity: 0, duration: 0.1 })
-      .to('.intro-talk', { scale: 0.94, opacity: 0, filter: 'blur(6px)', duration: 0.45 * k, ease: 'power2.in' })
-      .to('.seam', { opacity: 1, scaleY: 1, duration: 0.35 * k, ease: 'expo.out' }, '-=0.1')
-      .to('.door--l', { xPercent: -100, duration: 0.95 * k, ease: 'power3.inOut' }, '+=0.05')
-      .to('.door--r', { xPercent: 100, duration: 0.95 * k, ease: 'power3.inOut' }, '<')
-      .to('.seam', { scaleX: 60, opacity: 0, duration: 0.6 * k, ease: 'power2.out' }, '<')
-      .to('.intro-glow', { opacity: 0, duration: 0.4 * k }, '<')
-      .add(heroIn, '<0.35')
-      .set(intro, { background: 'transparent' }, '<');
+    gsap.killTweensOf([chit, '.mag']);
+    const k = fast ? 0.6 : 1;
+    gsap.timeline({ onComplete: done })
+      .to('.cold', { opacity: 1, duration: 0.25 * k })
+      .to('#door', { rotationY: -100, duration: 1.25 * k, ease: 'power3.inOut' }, 0.05)
+      .to('#door', { boxShadow: '60px 0 80px rgba(0,0,0,0.25)', duration: 0.6 * k }, 0.05)
+      .to('.cold', { opacity: 0, duration: 0.7 * k, ease: 'power2.out' }, 0.75 * k)
+      .to('.intro-skip', { opacity: 0, duration: 0.2 }, 0)
+      .add(heroIn, 0.55 * k);
   }
 
   async function runIntro() {
     if (lenis) lenis.stop();
     document.body.style.overflow = 'hidden';
     if (reduce || !hasGsap) {
-      line.innerHTML = 'Are the <span class="w">eggs</span> expired?';
-      ans.className = 'intro-a is-warn'; ansText.textContent = 'Not yet. Use them in 2 days.'; ans.style.opacity = 1; ans.style.transform = 'none';
-      setTimeout(() => openDoors(true), 1800);
+      words('ARE THE', line()); word('EGGS', line()); word('EXPIRED?', line());
+      label('Are the eggs expired?');
+      chit.className = 'chit is-warn'; chitText.textContent = 'Not yet. Use in 2 days.'; chit.style.opacity = 1;
+      setTimeout(() => openDoors(true), 2200);
       return;
     }
     try {
-      gsap.to('.intro-glow', { opacity: 1, duration: 1.2, ease: 'power2.out' });
-      await wait(450);
-      await type([['Do we have '], ['cheese', 1], ['?']]);
-      await wait(250);
-      say('None left. Added to your list.', 'warn');
-      await wait(1100);
-      // cheese → eggs, like changing your mind mid sentence
-      unsay();
-      const w = $('.intro-line .w');
-      await new Promise((r) => gsap.to(w, { yPercent: -60, opacity: 0, filter: 'blur(8px)', duration: 0.28, ease: 'power2.in', onComplete: r }));
-      w.textContent = 'eggs';
-      gsap.fromTo(w, { yPercent: 60, opacity: 0, filter: 'blur(8px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' });
-      await wait(300);
-      say('Yes, 4 eggs. Middle shelf.', 'ok');
+      const l1 = line(), l2 = line(), l3 = line();
+      const top = words('DO WE HAVE', l1);
+      await wait(350);
+      await drop(top);
+      const cheese = word('CHEESE', l2);
+      const q = word('?', l2);
+      await drop([cheese, q]);
+      note('None left. Added to your list.', 'warn');
+      await wait(1000);
+
+      // Changed mind: cheese falls off the door, eggs go up
+      await Promise.all([unnote(), fall([cheese])]);
+      const eggs = word('EGGS', l2, q);
+      label('Do we have eggs?');
+      await drop([eggs], 0.08);
+      note('Yes, 4 eggs. Middle shelf.', 'ok');
+      await wait(1000);
+
+      // Same eggs, new question
+      await Promise.all([unnote(), fall([...top, q])]);
+      const are = words('ARE THE', l1);
+      await drop(are, 0.05);
+      const exp = word('EXPIRED?', l3);
+      label('Are the eggs expired?');
+      await drop([exp], 0.05);
+      note('Not yet. Use them in 2 days.', 'warn');
       await wait(1200);
-      unsay();
-      await erase([['Do we have '], ['eggs', 1], ['?']]);
-      await type([['Are the eggs '], ['expired', 1], ['?']]);
-      await wait(250);
-      say('Not yet. Use them in 2 days.', 'warn');
-      await wait(1300);
       openDoors(false);
     } catch (e) {
       openDoors(true);
