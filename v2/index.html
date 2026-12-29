@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfCare · Follow the milk</title>
+<meta name="description" content="ShelfCare keeps tabs on everything in your fridge and nudges you before it turns. Made for Indian kitchens.">
+<meta name="theme-color" content="#24533A">
+<link rel="icon" href="../assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('scrub');</script>
+<style>
+:root{--green:#24533A;--butter:#FBE9B0;--deep:#173A27;--pad:clamp(20px,4vw,64px);
+  --anton:"Anton",Impact,"Arial Narrow",sans-serif;--serif:"Noto Serif Display",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--green)}
+body{font:italic 500 20px/1.35 var(--serif);color:var(--butter);background:var(--green);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.mark{font-family:var(--anton);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:-.005em;line-height:1.04}
+.lab,.btn{font:400 17px/1 var(--anton);letter-spacing:.025em;text-transform:uppercase;font-style:normal}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--butter);color:var(--green);padding:12px 18px;border-radius:99px;text-decoration:none}
+.skip:focus{left:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:99px;border:0;background:var(--butter);color:var(--green);text-decoration:none;cursor:pointer;transition:background-color .2s}
+.btn:hover{background:#fff6d8}
+.btn.g{background:var(--green);color:var(--butter)}
+.btn.g:hover{background:var(--deep)}
+
+/* film */
+.track{position:relative;height:520vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:clamp(20px,3.4vw,52px);padding:20px var(--pad);color:var(--butter);transition:color .25s}
+.nav.on-butter{color:var(--green)}
+.nav .mark{font-size:clamp(34px,3.4vw,52px);text-decoration:none}
+.nav a.lab,.nav button{text-decoration:none;background:none;border:0;color:inherit;cursor:pointer;padding:6px 0}
+.nav a.lab:hover,.nav button:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.nav .bagBtn{margin-left:auto}
+.beat h1{font-size:min(11.4vw,22vh)}
+.beat h2{font-size:min(8.6vw,16.5vh)}
+.beat p{font-size:clamp(18px,1.6vw,26px);line-height:1.28;max-width:15em;margin-top:22px}
+.b2 p{max-width:12.5em}
+@media (min-aspect-ratio:3/2){.b2 h2{font-size:min(7.4vw,15vh)}}
+.beat .btn{margin-top:26px;align-self:flex-start}
+.nav .lab{white-space:nowrap}
+@media (max-width:480px){.nav .hideS{display:none}.nav{gap:18px}}
+.b1,.b3{color:var(--butter)}
+.b2{color:var(--green)}
+.scrub .beat{position:absolute;left:0;top:0;z-index:3;padding:0 var(--pad);max-width:54vw;will-change:transform,opacity,clip-path;visibility:hidden}
+.tags{list-style:none;position:absolute;left:0;top:0;z-index:2}
+.tags li{position:absolute;display:flex;align-items:center;gap:10px;color:var(--green);font:400 clamp(15px,1.2vw,20px)/1.05 var(--anton);letter-spacing:.025em;font-style:normal;transform:translateY(-50%);white-space:nowrap}
+.tags li i{display:block;height:2px;background:currentColor;width:var(--len,60px);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.tags li span{opacity:0;transition:opacity .3s}
+.tags.on li i{transform:none}
+.tags.on li span{opacity:1;transition-delay:.2s}
+
+@media (max-aspect-ratio:3/2){
+  .scrub .track{height:460vh}
+  .tags{display:none}
+  .scrub .nav{padding:10px var(--pad)}
+  .scrub .beat{top:62px;height:calc(44% - 62px);left:0;right:0;max-width:none;display:flex;flex-direction:column;justify-content:center}
+  .beat h1{font-size:min(17vw,9.4svh)}
+  .beat h2{font-size:min(14vw,7.4svh)}
+  .b2 h2 br.x{display:none}
+  .beat p{font-size:17px;margin-top:12px}
+  .beat .btn{margin-top:14px;min-height:46px}
+}
+@media (max-height:520px) and (min-aspect-ratio:3/2){
+  .beat h1{font-size:min(9vw,19vh)}
+  .beat h2{font-size:min(8vw,15.5vh)}
+  .beat p{font-size:17px}
+  .tags{display:none}
+}
+/* still mode: reduced motion */
+html:not(.scrub) .track{height:auto}
+html:not(.scrub) .stage{position:relative;height:auto;overflow:visible}
+html:not(.scrub) .film,html:not(.scrub) .tags{display:none}
+html:not(.scrub) .beat{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:110px var(--pad) 60px;overflow:hidden;background:var(--green)}
+html:not(.scrub) .b2{background:var(--butter)}
+html:not(.scrub) .beat>*:not(.still){position:relative;z-index:1}
+html:not(.scrub) .still{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+@media (max-aspect-ratio:3/2){ html:not(.scrub) .beat{justify-content:flex-start} }
+
+/* shelves */
+.shop{background:var(--butter);color:var(--green);padding:clamp(72px,10vw,150px) var(--pad) clamp(72px,8vw,120px)}
+.shop h2,.end h2{font-size:clamp(50px,9vw,150px)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,5vw,88px);margin-top:clamp(8px,1.4vw,24px)}
+.card{display:flex;flex-direction:column;cursor:pointer}
+.dabba{width:100%;height:auto;display:block;overflow:visible;pointer-events:none}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid currentColor;padding-bottom:10px;font:400 24px/1 var(--anton);text-transform:uppercase;font-style:normal}
+.row small{font-size:17px;letter-spacing:.025em}
+.card p{margin:14px 0 22px;max-width:20em}
+.card .btn{margin-top:auto;align-self:flex-start}
+.dabba .lid{transform-box:fill-box;transform-origin:0% 100%}
+.dabba .item{transform-box:fill-box;transform-origin:50% 100%}
+.card.pop .lid{animation:lid .7s cubic-bezier(.3,.7,.3,1)}
+.card.pop .item{animation:jump .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes lid{0%{transform:none}16%{transform:translate(-6px,-34px) rotate(-36deg)}70%{transform:translate(-6px,-34px) rotate(-36deg)}86%{transform:none}92%{transform:translateY(-5px)}100%{transform:none}}
+@keyframes jump{0%,12%{transform:none}38%{transform:translateY(-132px) rotate(-14deg)}52%{transform:translateY(-140px) rotate(10deg)}76%{transform:none}84%{transform:translateY(-10px)}100%{transform:none}}
+
+/* how */
+.cook{display:grid;grid-template-columns:5fr 7fr;gap:clamp(40px,6vw,110px);padding:clamp(72px,10vw,150px) var(--pad)}
+.cook h2{font-size:clamp(52px,7.4vw,124px);position:sticky;top:48px;align-self:start}
+.steps{list-style:none;border-top:2px solid}
+.steps li{display:grid;grid-template-columns:clamp(110px,14vw,220px) 1fr;gap:20px;padding:30px 0;border-bottom:2px solid}
+.steps b{font:400 clamp(42px,5vw,80px)/1 var(--anton);font-style:normal}
+.steps h3{font:400 24px/1.1 var(--anton);text-transform:uppercase;font-style:normal;letter-spacing:.01em}
+.steps p{font-size:21px;max-width:24em;margin-top:8px}
+
+/* end */
+.end{background:var(--butter);color:var(--green);padding:clamp(72px,10vw,150px) var(--pad) 36px}
+.end p{max-width:32em;margin:22px 0 26px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:2px solid;margin-top:clamp(72px,8vw,120px);padding-top:20px}
+.frow .mark{font-size:40px}
+.frow nav{display:flex;gap:28px;flex-wrap:wrap}
+.frow a{text-decoration:none}
+.frow a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+
+/* shelf drawer */
+dialog#bag{margin:0 0 0 auto;height:100%;max-height:none;width:min(440px,100vw);max-width:100vw;border:0;padding:0;background:var(--butter);color:var(--green)}
+dialog#bag::backdrop{background:#0b2414b3}
+.bagIn{height:100%;padding:28px;display:flex;flex-direction:column;overflow:auto}
+.bagTop{display:flex;justify-content:space-between;align-items:baseline}
+.bagTop h2{font-size:54px}
+.close{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.bagList{margin-top:24px}
+.bi{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-top:2px solid}
+.bi svg{width:48px;height:68px}
+.bi b{display:block;font:400 22px/1.1 var(--anton);text-transform:uppercase;font-style:normal}
+.bi small{font-size:16px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);background:none;color:var(--green);font:400 22px/1 var(--anton);cursor:pointer}
+.qty span{min-width:1.4em;text-align:center;font:400 20px/1 var(--anton)}
+.tot{display:flex;justify-content:space-between;gap:16px;border-top:2px solid;border-bottom:2px solid;padding:16px 0;font:400 24px/1.1 var(--anton);text-transform:uppercase;font-style:normal}
+.tot span:last-child{text-align:right}
+.note{margin-top:16px}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr;gap:36px}
+  .card{max-width:420px}
+  .cook{grid-template-columns:1fr}
+  .cook h2{position:static}
+  .steps li{grid-template-columns:96px 1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip lab" href="#shop">Skip to the shelves</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-paneer" viewBox="0 0 100 100"><g stroke="#FBE9B0" stroke-width="3" stroke-linejoin="round" fill="#24533A">
+    <path d="M50 14 86 32 50 50 14 32Z"/><path d="M14 32 50 50V92L14 74Z"/><path d="M50 50 86 32V74L50 92Z"/></g>
+    <g fill="#FBE9B0"><circle cx="30" cy="58" r="3"/><circle cx="66" cy="62" r="3.5"/><circle cx="74" cy="50" r="2.5"/><circle cx="46" cy="30" r="3"/></g></symbol>
+  <symbol id="s-chilli" viewBox="0 0 100 100"><g stroke="#FBE9B0" stroke-width="3" stroke-linejoin="round">
+    <path d="M30 26C18 52 40 84 82 94 60 76 46 56 46 26Z" fill="#24533A"/>
+    <path d="M38 26C36 14 44 8 54 10" fill="none" stroke="#24533A" stroke-width="7" stroke-linecap="round"/>
+    <path d="M36 46C38 60 46 70 56 78" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="30" r="10" fill="#24533A"/><circle cx="80" cy="42" r="9" fill="#24533A"/><circle cx="64" cy="44" r="9" fill="#24533A"/></g></symbol>
+  <symbol id="s-idli" viewBox="0 0 100 100"><g stroke="#FBE9B0" stroke-width="3" stroke-linejoin="round" fill="#24533A">
+    <path d="M10 92Q50 44 90 92Z"/><path d="M18 66Q50 22 82 66Q50 76 18 66Z"/><path d="M28 40Q50 6 72 40Q50 48 28 40Z"/></g></symbol>
+</svg>
+
+<header class="track" id="top">
+  <div class="stage">
+    <canvas class="film" role="img" aria-label="One long stream of milk pours from a packet at the top, winds through eggs, dhania, paneer, tomato and chilli on a yellow band, and lands in a glass of chai at the bottom."></canvas>
+    <div class="nav">
+      <a class="mark" href="#top" aria-label="ShelfCare, back to the top">ShelfCare</a>
+      <a class="lab" href="#shop">Shelves</a>
+      <a class="lab hideS" href="#cook">How it works</a>
+      <button class="lab bagBtn" type="button">My shelf (<span class="count">0</span>)</button>
+    </div>
+    <section class="beat b1"><h1>Follow<br>the milk.</h1><p>ShelfCare tracks every packet in your fridge, from the day it comes home.</p></section>
+    <section class="beat b2"><h2>It keeps<br>tabs on<br class="x"> everything.</h2><p>Eggs, dhania, paneer. Each with its own Indian shelf life.</p></section>
+    <ul class="tags" aria-hidden="true">
+      <li><i></i><span>Eggs<br>4 left</span></li>
+      <li><i></i><span>Dhania<br>use today</span></li>
+      <li><i></i><span>Paneer<br>2 days</span></li>
+    </ul>
+    <section class="beat b3"><h2>Then it<br>ends in chai.</h2><p>A nudge a day before it turns, so it goes in the cup, not the bin.</p><a class="btn" href="#shop">See the shelves</a></section>
+  </div>
+</header>
+
+<main>
+  <section class="shop" id="shop" aria-labelledby="shopT">
+    <h2 id="shopT">Three shelves,<br>one app.</h2>
+    <div class="grid">
+      <article class="card" data-k="dairy">
+        <svg class="dabba" viewBox="0 0 220 260" aria-hidden="true"><use href="#dabba-dairy"/>
+          <ellipse cx="110" cy="122" rx="70" ry="16" fill="#173A27" stroke="#24533A" stroke-width="3"/>
+          <g class="item"><use href="#s-paneer" x="68" y="132" width="84" height="84"/></g>
+          <path d="M40 122V232A70 16 0 0 0 180 232V122A70 16 0 0 1 40 122Z" fill="#24533A"/>
+          <path d="M40 166A70 16 0 0 0 180 166M40 214A70 16 0 0 0 180 214" fill="none" stroke="#FBE9B0" stroke-width="3"/>
+          <text x="110" y="200" text-anchor="middle" fill="#FBE9B0" font-family="Anton" font-size="24" letter-spacing="1">DAIRY</text>
+          <g class="lid"><path d="M34 118V106A76 18 0 0 1 186 106V118A76 18 0 0 1 34 118Z" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/>
+            <ellipse cx="110" cy="106" rx="76" ry="18" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/>
+            <rect x="96" y="84" width="28" height="18" rx="6" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/></g></svg>
+        <div class="row"><span>Dairy</span><small>2 to 3 days</small></div>
+        <p>Milk, curd, paneer. The ones that turn overnight.</p>
+        <button class="btn g" type="button">Add to my shelf</button>
+      </article>
+      <article class="card" data-k="sabzi">
+        <svg class="dabba" viewBox="0 0 220 260" aria-hidden="true">
+          <ellipse cx="110" cy="122" rx="70" ry="16" fill="#173A27" stroke="#24533A" stroke-width="3"/>
+          <g class="item"><use href="#s-chilli" x="66" y="130" width="88" height="88"/></g>
+          <path d="M40 122V232A70 16 0 0 0 180 232V122A70 16 0 0 1 40 122Z" fill="#24533A"/>
+          <path d="M40 166A70 16 0 0 0 180 166M40 214A70 16 0 0 0 180 214" fill="none" stroke="#FBE9B0" stroke-width="3"/>
+          <text x="110" y="200" text-anchor="middle" fill="#FBE9B0" font-family="Anton" font-size="24" letter-spacing="1">SABZI</text>
+          <g class="lid"><path d="M34 118V106A76 18 0 0 1 186 106V118A76 18 0 0 1 34 118Z" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/>
+            <ellipse cx="110" cy="106" rx="76" ry="18" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/>
+            <rect x="96" y="84" width="28" height="18" rx="6" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/></g></svg>
+        <div class="row"><span>Sabzi</span><small>3 to 5 days</small></div>
+        <p>Dhania, methi, chillies. Tracked by the bunch.</p>
+        <button class="btn g" type="button">Add to my shelf</button>
+      </article>
+      <article class="card" data-k="left">
+        <svg class="dabba" viewBox="0 0 220 260" aria-hidden="true">
+          <ellipse cx="110" cy="122" rx="70" ry="16" fill="#173A27" stroke="#24533A" stroke-width="3"/>
+          <g class="item"><use href="#s-idli" x="66" y="130" width="88" height="88"/></g>
+          <path d="M40 122V232A70 16 0 0 0 180 232V122A70 16 0 0 1 40 122Z" fill="#24533A"/>
+          <path d="M40 166A70 16 0 0 0 180 166M40 214A70 16 0 0 0 180 214" fill="none" stroke="#FBE9B0" stroke-width="3"/>
+          <text x="110" y="200" text-anchor="middle" fill="#FBE9B0" font-family="Anton" font-size="24" letter-spacing="1">LEFTOVERS</text>
+          <g class="lid"><path d="M34 118V106A76 18 0 0 1 186 106V118A76 18 0 0 1 34 118Z" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/>
+            <ellipse cx="110" cy="106" rx="76" ry="18" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/>
+            <rect x="96" y="84" width="28" height="18" rx="6" fill="#24533A" stroke="#FBE9B0" stroke-width="3"/></g></svg>
+        <div class="row"><span>Leftovers</span><small>1 to 2 days</small></div>
+        <p>Dosa batter, dal, the dabba at the back.</p>
+        <button class="btn g" type="button">Add to my shelf</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="cook" id="cook" aria-labelledby="cookT">
+    <h2 id="cookT">Ten seconds<br>a day.</h2>
+    <ol class="steps">
+      <li><b>0:00</b><div><h3>Snap the shelf</h3><p>Open the door once. Take one photo.</p></div></li>
+      <li><b>0:03</b><div><h3>It reads everything</h3><p>Paneer, curd, half a cabbage. No typing lists.</p></div></li>
+      <li><b>0:06</b><div><h3>Expiry guessed</h3><p>Indian shelf life for each item, not just the printed date.</p></div></li>
+      <li><b>0:10</b><div><h3>Door shut</h3><p>Next time, ask the app. Type eggs, get yes, 4.</p></div></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="end">
+  <h2>Made for Indian<br>kitchens. Obviously.</h2>
+  <p>Dosa batter, dhania and the steel dabba at the back, all counted. iPhone first, Android early next year.</p>
+  <a class="btn g" href="mailto:hello@shelfcare.in?subject=ShelfCare%20early%20access">Get early access</a>
+  <div class="frow">
+    <span class="mark">ShelfCare</span>
+    <nav aria-label="Footer"><a class="lab" href="#shop">Shelves</a><a class="lab" href="#cook">How it works</a><a class="lab" href="../privacy.html">Privacy</a><a class="lab" href="#top">Back to the milk</a></nav>
+  </div>
+</footer>
+
+<dialog id="bag" aria-labelledby="bagT">
+  <div class="bagIn">
+    <div class="bagTop"><h2 id="bagT">Your shelf</h2><button class="close" type="button">Close</button></div>
+    <div class="bagList"></div>
+  </div>
+</dialog>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+(() => {
+const G = '#24533A', B = '#FBE9B0';
+const E1 = 1.34, E2 = 2.709;
+const root = document.documentElement;
+const scrub = root.classList.contains('scrub');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* ---------- the stream, in world units (1 = one frame height) ---------- */
+const STREAM = [];
+for (let y = 0.3; y <= 1.62; y += 0.01) {
+  const u = (y - 0.3) / 1.32;
+  STREAM.push([-0.05 + 0.05 * u + 0.035 * Math.sin(u * 6.5) * Math.sin(Math.PI * u), y]);
+}
+for (let a = 0; a <= Math.PI * 4; a += 0.04) {
+  STREAM.push([0.2 * Math.sin(a), 1.62 + 0.07 * a + 0.11 * (1 - Math.cos(a))]);
+}
+for (let u = 0; u <= 1.0001; u += 0.0125) {
+  STREAM.push([0.02 * u + 0.03 * Math.sin(Math.PI * u), 2.5 + 0.8 * u]);
+}
+for (let pass = 0; pass < 6; pass++) {
+  for (let i = 3; i < STREAM.length - 3; i++) {
+    let sx = 0, sy = 0; for (let k = -3; k <= 3; k++) { sx += STREAM[i + k][0]; sy += STREAM[i + k][1]; }
+    STREAM[i] = [sx / 7, sy / 7];
+  }
+}
+
+function layout(W, H) {
+  const tall = W / H <= 1.5;
+  if (!tall) { const U = H; return { tall, U, cx: W - 0.6 * U, off: 0, K: 1, W, H }; }
+  const U = Math.min(H * 0.56, W);
+  return { tall, U, cx: W * 0.5, off: H * 0.44, K: 3, W, H };
+}
+const screenOf = (y, L, S) => y >= S ? L.off + (y - S) * L.U : L.off - (S - y) * L.U * L.K;
+
+/* ---------- drawing helpers (world coords) ---------- */
+function txt(c, s, x, y, px, col, font = 'Anton', align = 'center') {
+  c.save(); c.translate(x, y); c.scale(0.001, 0.001);
+  c.font = `400 ${px}px "${font}"`; c.textAlign = align; c.fillStyle = col; c.fillText(s, 0, 0); c.restore();
+}
+function packet(c, fg, bg) {
+  c.save(); c.translate(-0.05, 0.3); c.rotate(-0.6);
+  c.beginPath(); c.moveTo(0, -0.03); c.lineTo(0, -0.18); c.quadraticCurveTo(0, -0.215, 0.035, -0.215);
+  c.lineTo(0.35, -0.215); c.quadraticCurveTo(0.385, -0.215, 0.385, -0.18); c.lineTo(0.385, -0.035);
+  c.quadraticCurveTo(0.385, 0, 0.35, 0); c.lineTo(0.03, 0); c.closePath();
+  c.fillStyle = fg; c.fill();
+  c.strokeStyle = bg; c.lineWidth = 0.005; c.beginPath();
+  for (let i = 0; i <= 10; i++) { const y = -0.2 + i * 0.019; c[i ? 'lineTo' : 'moveTo'](i % 2 ? 0.36 : 0.37, y); } c.stroke();
+  c.beginPath(); c.moveTo(0.33, -0.2); c.lineTo(0.33, -0.015); c.stroke();
+  txt(c, 'MILK', 0.175, -0.09, 78, bg);
+  txt(c, 'Toned · 500 ml', 0.175, -0.045, 22, bg, 'Noto Serif Display');
+  c.beginPath(); c.arc(0.05, -0.16, 0.016, 0, 7); c.fillStyle = bg; c.fill();
+  c.restore();
+}
+function eggs(c, fg, bg, x, y) {
+  for (const [dx, dy, r] of [[0.03, 0.015, 0.35], [-0.012, 0, -0.2]]) {
+    c.save(); c.translate(x + dx, y + dy); c.rotate(r);
+    c.beginPath(); c.moveTo(0, -0.058); c.bezierCurveTo(0.036, -0.058, 0.046, 0.01, 0.042, 0.03);
+    c.bezierCurveTo(0.036, 0.058, -0.036, 0.058, -0.042, 0.03); c.bezierCurveTo(-0.046, 0.01, -0.036, -0.058, 0, -0.058);
+    c.fillStyle = fg; c.fill(); c.strokeStyle = bg; c.lineWidth = 0.006; c.stroke();
+    c.beginPath(); c.arc(-0.012, -0.018, 0.018, 3.6, 4.6); c.lineWidth = 0.005; c.stroke();
+    c.restore();
+  }
+}
+function dhania(c, fg, bg, x, y) {
+  c.strokeStyle = fg; c.lineWidth = 0.007;
+  const tips = [[-0.04, -0.06], [0.0, -0.08], [0.045, -0.055], [0.02, -0.02]];
+  for (const [tx, ty] of tips) { c.beginPath(); c.moveTo(x, y + 0.08); c.quadraticCurveTo(x + tx * 0.3, y, x + tx, y + ty); c.stroke(); }
+  for (const [tx, ty] of tips) {
+    for (let k = 0; k < 3; k++) {
+      const a = k * 2.1 + tx * 20; c.beginPath(); c.arc(x + tx + Math.cos(a) * 0.016, y + ty + Math.sin(a) * 0.016, 0.017, 0, 7);
+      c.fillStyle = fg; c.fill(); c.strokeStyle = bg; c.lineWidth = 0.004; c.stroke();
+    }
+  }
+}
+function paneer(c, fg, bg, x, y) {
+  const s = 0.075, P = (a, b) => [x + a * s, y + b * s];
+  const faces = [[[0, -1], [1, -0.5], [0, 0], [-1, -0.5]], [[-1, -0.5], [0, 0], [0, 1.1], [-1, 0.6]], [[0, 0], [1, -0.5], [1, 0.6], [0, 1.1]]];
+  c.lineJoin = 'round';
+  for (const f of faces) { c.beginPath(); f.forEach(([a, b], i) => { const [px, py] = P(a, b); c[i ? 'lineTo' : 'moveTo'](px, py); }); c.closePath(); c.fillStyle = fg; c.fill(); c.strokeStyle = bg; c.lineWidth = 0.006; c.stroke(); }
+  c.fillStyle = bg; for (const [a, b, r] of [[-0.5, 0.2, 0.006], [0.45, 0.35, 0.007], [0.6, 0.0, 0.005], [-0.1, -0.5, 0.006]]) { const [px, py] = P(a, b); c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); }
+}
+function tomato(c, fg, bg, x, y) {
+  c.beginPath(); c.ellipse(x, y, 0.066, 0.06, 0, 0, 7); c.fillStyle = fg; c.fill();
+  c.strokeStyle = bg; c.lineWidth = 0.007; c.beginPath();
+  for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; c.moveTo(x, y - 0.045); c.lineTo(x + Math.cos(a + 1.57) * 0.03, y - 0.045 + Math.sin(a + 1.57) * 0.014 + 0.006); } c.stroke();
+  c.beginPath(); c.arc(x + 0.025, y + 0.01, 0.025, -0.4, 0.8); c.lineWidth = 0.005; c.stroke();
+  c.strokeStyle = fg; c.lineWidth = 0.009; c.beginPath(); c.moveTo(x, y - 0.05); c.quadraticCurveTo(x + 0.005, y - 0.08, x + 0.02, y - 0.085); c.stroke();
+}
+function chilli(c, fg, bg, x, y) {
+  c.beginPath(); c.moveTo(x - 0.02, y - 0.08); c.bezierCurveTo(x - 0.07, y, x - 0.01, y + 0.08, x + 0.075, y + 0.1);
+  c.bezierCurveTo(x + 0.025, y + 0.05, x + 0.01, y - 0.02, x + 0.018, y - 0.08); c.closePath(); c.fillStyle = fg; c.fill();
+  c.strokeStyle = bg; c.lineWidth = 0.005; c.beginPath(); c.moveTo(x - 0.018, y - 0.03); c.quadraticCurveTo(x - 0.02, y + 0.04, x + 0.03, y + 0.075); c.stroke();
+  c.strokeStyle = fg; c.lineWidth = 0.012; c.beginPath(); c.moveTo(x, y - 0.08); c.quadraticCurveTo(x - 0.005, y - 0.12, x + 0.025, y - 0.13); c.stroke();
+}
+function dahi(c, fg, bg, x, y) {
+  c.beginPath(); c.moveTo(x - 0.065, y - 0.05); c.lineTo(x + 0.065, y - 0.05); c.lineTo(x + 0.05, y + 0.055); c.lineTo(x - 0.05, y + 0.055); c.closePath();
+  c.fillStyle = fg; c.fill(); c.strokeStyle = bg; c.lineWidth = 0.006; c.beginPath(); c.moveTo(x - 0.062, y - 0.03); c.lineTo(x + 0.062, y - 0.03); c.stroke();
+  txt(c, 'DAHI', x, y + 0.03, 34, bg);
+}
+function glass(c, fg, bg, t) {
+  const x = 0.02, top = 3.27, bot = 3.51;
+  c.beginPath(); c.ellipse(x, bot + 0.02, 0.18, 0.03, 0, 0, 7); c.fillStyle = fg; c.fill(); c.strokeStyle = bg; c.lineWidth = 0.006; c.stroke();
+  c.beginPath(); c.moveTo(x - 0.1, top); c.lineTo(x + 0.1, top); c.lineTo(x + 0.075, bot); c.lineTo(x - 0.075, bot); c.closePath(); c.fillStyle = fg; c.fill();
+  c.strokeStyle = bg; c.lineWidth = 0.006; c.stroke();
+  c.beginPath(); c.moveTo(x - 0.094, top + 0.04); c.lineTo(x + 0.094, top + 0.04); c.stroke();
+  for (let k = 0; k < 6; k++) { const f = (k + 0.5) / 6 - 0.5; c.beginPath(); c.moveTo(x + f * 0.17, top + 0.11); c.lineTo(x + f * 0.14, bot - 0.015); c.stroke(); }
+  for (const [bx, by] of [[0.27, 3.5], [-0.24, 3.52]]) {
+    c.beginPath(); c.arc(bx, by, 0.052, 0, 7); c.fillStyle = fg; c.fill(); c.strokeStyle = bg; c.lineWidth = 0.005; c.beginPath(); c.arc(bx, by, 0.04, 0, 7); c.stroke();
+    c.fillStyle = bg; for (let k = 0; k < 5; k++) { const a = k * 1.2566; c.beginPath(); c.arc(bx + Math.cos(a) * 0.02, by + Math.sin(a) * 0.02, 0.005, 0, 7); c.fill(); }
+  }
+  c.fillStyle = fg;
+  for (let k = 0; k < 6; k++) {
+    const ph = (t * 1.4 + k / 6) % 1, dir = k % 2 ? 1 : -1;
+    c.beginPath(); c.arc(x + dir * (0.02 + 0.07 * ph), top + 0.005 - 0.07 * Math.sin(Math.PI * ph) * (0.6 + (k % 3) * 0.2), 0.009 * (1 - ph) + 0.002, 0, 7); c.fill();
+  }
+}
+function stream(c, fg, bg, t) {
+  const w = 0.032, N = STREAM.length;
+  const pts = STREAM.map(([x, y]) => [x + 0.004 * Math.sin(y * 13 - t * 4), y]);
+  const path = (i, j, dx = 0) => { const p = new Path2D(); p.moveTo(pts[i][0] + dx, pts[i][1]); for (let k = i + 1; k <= j; k++) p.lineTo(pts[k][0] + dx, pts[k][1]); return p; };
+  c.lineJoin = 'round';
+  for (let i = 0; i < N - 1; i += 20) {
+    const p = path(i, Math.min(N - 1, i + 21));
+    c.lineCap = 'butt'; c.strokeStyle = bg; c.lineWidth = w + 0.018; c.stroke(p);
+    c.lineCap = 'round'; c.strokeStyle = fg; c.lineWidth = w; c.stroke(p);
+  }
+  c.setLineDash([0.05, 0.09]); c.lineDashOffset = -t * 0.24; c.strokeStyle = bg; c.lineWidth = w * 0.2; c.lineCap = 'round';
+  c.stroke(path(6, N - 4, w * 0.2)); c.setLineDash([]);
+}
+function fore(c, fg, bg, t) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const bob = (ph) => 0.008 * Math.sin(t * 1.3 + ph);
+  packet(c, fg, bg);
+  eggs(c, fg, bg, 0.31, 1.66 + bob(0));
+  dhania(c, fg, bg, 0.34, 2.04 + bob(1));
+  paneer(c, fg, bg, 0.31, 2.42 + bob(2));
+  tomato(c, fg, bg, -0.3, 1.78 + bob(3));
+  chilli(c, fg, bg, -0.31, 2.2 + bob(4));
+  dahi(c, fg, bg, -0.28, 2.58 + bob(5));
+  glass(c, fg, bg, t);
+  stream(c, fg, bg, t);
+}
+
+function makeRenderer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const layer = document.createElement('canvas'), lc = layer.getContext('2d');
+  return function render(S, t, L, dpr) {
+    const { W, H, U, cx, off } = L;
+    if (layer.width !== canvas.width || layer.height !== canvas.height) { layer.width = canvas.width; layer.height = canvas.height; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = G; ctx.fillRect(0, 0, W, H);
+    const a = screenOf(E1, L, S), b = screenOf(E2, L, S);
+    ctx.fillStyle = B; ctx.fillRect(0, a, W, b - a);
+    lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, layer.width, layer.height);
+    lc.setTransform(dpr * U, 0, 0, dpr * U, dpr * cx, dpr * (off - S * U));
+    lc.save(); lc.beginPath(); lc.rect(-50, -50, 100, E1 + 50); lc.rect(-50, E2, 100, 50); lc.clip(); fore(lc, B, G, t); lc.restore();
+    lc.save(); lc.beginPath(); lc.rect(-50, E1, 100, E2 - E1); lc.clip(); fore(lc, G, B, t); lc.restore();
+    if (L.tall) {
+      lc.setTransform(dpr, 0, 0, dpr, 0, 0); lc.globalCompositeOperation = 'destination-in';
+      const g = lc.createLinearGradient(0, off - H * 0.03, 0, off + H * 0.08);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); lc.fillStyle = g; lc.fillRect(0, 0, W, H);
+      lc.globalCompositeOperation = 'source-over';
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0);
+  };
+}
+
+/* ---------- film on scroll ---------- */
+const track = document.querySelector('.track');
+const film = document.querySelector('.film');
+const nav = document.querySelector('.nav');
+const beats = [...document.querySelectorAll('.beat')];
+const tags = document.querySelector('.tags'), tagLis = [...tags.children];
+const TAGAT = [[0.385, 1.66], [0.41, 2.02], [0.4, 2.42]];
+const CENTRES = [0.5, 2.02, 3.16];
+const BANDS = [[-Infinity, E1], [E1, E2], [E2, Infinity]];
+const KW = [[0, 0], [0.06, 0], [0.34, 1.45], [0.46, 1.6], [0.8, 2.68], [1, 2.7]];
+const KT = [[0, 0], [0.08, 0], [0.34, 1.7], [0.55, 1.85], [0.82, 2.95], [1, 2.95]];
+function sAt(p, keys) {
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [p0, s0] = keys[i], [p1, s1] = keys[i + 1];
+    if (p <= p1) { let u = (p - p0) / (p1 - p0); u = u * u * (3 - 2 * u); return s0 + (s1 - s0) * u; }
+  }
+  return keys[keys.length - 1][1];
+}
+
+if (scrub) {
+  const render = makeRenderer(film);
+  let L, dpr, heights = [], tallTops = [];
+  const size = () => {
+    const W = innerWidth, H = film.parentElement.clientHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    film.width = Math.round(W * dpr); film.height = Math.round(H * dpr);
+    L = layout(W, H);
+    heights = beats.map(b => b.offsetHeight);
+    tallTops = beats.map(b => b.offsetTop);
+    tagLis.forEach(li => li.style.setProperty('--len', Math.round(0.055 * L.U) + 'px'));
+  };
+  size(); addEventListener('resize', size);
+  let cur = 0, last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(100, now - last); last = now;
+    const r = track.getBoundingClientRect();
+    if (r.bottom > 0) {
+      const p = clamp(-r.top / (track.offsetHeight - L.H));
+      const goal = sAt(p, L.tall ? KT : KW);
+      cur += (goal - cur) * (1 - Math.exp(-dt / 85)); if (Math.abs(goal - cur) < 0.0007) cur = goal;
+      const S = cur;
+      render(S, now / 1000, L, dpr);
+      beats.forEach((b, i) => {
+        let top, o = 1;
+        if (L.tall) top = tallTops[i];
+        else {
+          const y = screenOf(CENTRES[i], L, S); top = y - heights[i] / 2;
+          o = clamp((y / L.H - 0.2) / 0.14);
+          b.style.transform = `translate3d(0,${top.toFixed(1)}px,0)`;
+        }
+        const bt = BANDS[i][0] === -Infinity ? -1e5 : screenOf(BANDS[i][0], L, S);
+        const bb = BANDS[i][1] === Infinity ? 1e5 : screenOf(BANDS[i][1], L, S);
+        const ct = Math.max(0, bt - top), cb = Math.max(0, top + heights[i] - bb);
+        const vis = o > 0 && ct + cb < heights[i];
+        b.style.visibility = vis ? 'visible' : 'hidden';
+        if (vis) { b.style.opacity = o; b.style.clipPath = `inset(${ct.toFixed(1)}px 0 ${cb.toFixed(1)}px 0)`; }
+      });
+      if (!L.tall) {
+        tags.classList.toggle('on', S > 1.15 && S < 1.95);
+        tagLis.forEach((li, i) => { const ty = screenOf(TAGAT[i][1], L, S); li.style.left = (L.cx + TAGAT[i][0] * L.U).toFixed(1) + 'px'; li.style.top = ty.toFixed(1) + 'px'; li.style.visibility = ty > 110 && ty < L.H - 30 ? 'visible' : 'hidden'; });
+      }
+      const wy = 46 >= L.off ? S + (46 - L.off) / L.U : S - (L.off - 46) / (L.U * L.K);
+      nav.classList.toggle('on-butter', wy > E1 && wy < E2);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+} else {
+  const SW = [0, 1.52, 2.75], ST = [0, 1.8, 2.95];
+  const stills = beats.map(b => { const c = document.createElement('canvas'); c.className = 'still'; c.setAttribute('aria-hidden', 'true'); b.prepend(c); return { c, r: makeRenderer(c) }; });
+  const draw = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    stills.forEach(({ c, r }, i) => {
+      const W = c.parentElement.clientWidth, H = c.parentElement.clientHeight;
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      const L = layout(W, H); r(L.tall ? ST[i] : SW[i], 0, L, dpr);
+    });
+  };
+  draw(); addEventListener('resize', draw);
+  document.fonts && document.fonts.ready.then(draw);
+}
+
+/* ---------- shelves: dabba pop and the shelf drawer ---------- */
+const reduce = !scrub;
+const ITEMS = { dairy: { name: 'Paneer', days: 2, sym: 's-paneer' }, sabzi: { name: 'Green chillies', days: 4, sym: 's-chilli' }, left: { name: 'Dosa batter', days: 1, sym: 's-idli' } };
+const shelf = { dairy: 0, sabzi: 0, left: 0 };
+const live = document.getElementById('live');
+const countEl = document.querySelector('.count');
+const dlg = document.getElementById('bag'), list = dlg.querySelector('.bagList');
+
+document.querySelectorAll('.card').forEach(card => {
+  const pop = () => { if (reduce || card.classList.contains('pop')) return; card.classList.add('pop'); };
+  card.querySelector('.item').addEventListener('animationend', () => card.classList.remove('pop'));
+  card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pop(); });
+  card.addEventListener('click', e => { if (!e.target.closest('button')) pop(); });
+  const btn = card.querySelector('button');
+  btn.addEventListener('click', () => {
+    const k = card.dataset.k; shelf[k]++; update();
+    live.textContent = `${ITEMS[k].name} added to your shelf`;
+    btn.textContent = 'Added'; clearTimeout(btn._t); btn._t = setTimeout(() => (btn.textContent = 'Add to my shelf'), 1400);
+  });
+});
+
+function nudge(days) { return days <= 1 ? 'tonight, 8 PM' : days === 2 ? 'tomorrow, 8 AM' : `in ${days - 1} days`; }
+function update() {
+  const n = Object.values(shelf).reduce((a, b) => a + b, 0);
+  countEl.textContent = n;
+  if (!n) { list.innerHTML = '<p>Nothing in here yet. Paneer is a good place to start.</p>'; return; }
+  let html = '', first = null;
+  for (const k of Object.keys(shelf)) {
+    if (!shelf[k]) continue;
+    const it = ITEMS[k];
+    if (!first || it.days < first.days) first = it;
+    html += `<div class="bi"><svg aria-hidden="true" viewBox="0 0 100 100"><use href="#${it.sym}"/></svg><div><b>${it.name}</b><small>${it.days} day${it.days > 1 ? 's' : ''} left</small></div>
+      <div class="qty"><button type="button" data-k="${k}" data-d="-1" aria-label="One less ${it.name}">&minus;</button><span>${shelf[k]}</span><button type="button" data-k="${k}" data-d="1" aria-label="One more ${it.name}">+</button></div></div>`;
+  }
+  html += `<div class="tot"><span>Next nudge</span><span>${first.name}, ${nudge(first.days)}</span></div><p class="note">The app fills this from one photo. Early access soon.</p>`;
+  list.innerHTML = html;
+}
+list.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; shelf[b.dataset.k] = Math.max(0, shelf[b.dataset.k] + Number(b.dataset.d)); update(); });
+document.querySelector('.bagBtn').addEventListener('click', () => { update(); dlg.showModal(); });
+dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+update();
+})();
+</script>
+</body>
+</html>
